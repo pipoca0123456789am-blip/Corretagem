@@ -66,12 +66,16 @@ export function ClientPropertyGrid({
     <div className="space-y-4">
       {success ? <Alert variant="success" description={success} onClose={() => setSuccess('')} /> : null}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {properties.map((property) => (
-          <div key={property.id} className="space-y-2 rounded-xl border border-border bg-card p-2">
+          <div
+            key={property.id}
+            className="min-w-0 space-y-2 overflow-hidden rounded-xl border border-border bg-card p-2"
+          >
             <Link
               href={`/corretor/${profile.slug}/imovel/${property.slug}`}
               onClick={() => markViewed(property.id)}
+              className="block min-w-0"
             >
               <PropertyCard
                 image={property.image}
@@ -85,9 +89,13 @@ export function ClientPropertyGrid({
                 agent={{ name: profile.name }}
               />
             </Link>
-            <div className="flex flex-wrap gap-1 px-1">
-              <Badge variant="info">{purposeLabel(property.purpose)}</Badge>
-              <Badge variant="default">{formatPriceLabel(property)}</Badge>
+            <div className="flex min-w-0 flex-wrap gap-1 px-1">
+              <Badge variant="info" className="max-w-full truncate">
+                {purposeLabel(property.purpose)}
+              </Badge>
+              <Badge variant="default" className="max-w-full truncate">
+                {formatPriceLabel(property)}
+              </Badge>
             </div>
             <div className="flex flex-wrap gap-2 px-1 pb-1">
               <Button

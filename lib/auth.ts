@@ -317,6 +317,7 @@ export function resetDevLocalData(): void {
     'userRole',
     'pendingSignup',
     'onboardingComplete',
+    'ih_realtor_verifications_v1',
     'ih_registered_users',
     'phase12ProfessionalRequests',
     'phase13AiIntegrations',

@@ -7,7 +7,7 @@ export default function PublicRealtorsIndexPage() {
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto max-w-6xl px-4 py-12 md:px-6 md:py-16">
-        <p className="text-sm font-semibold uppercase tracking-wide text-primary">ImóvelHub</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-primary">Imovix</p>
         <h1 className="mt-2 text-3xl font-bold text-foreground md:text-4xl">
           Páginas públicas dos corretores
         </h1>

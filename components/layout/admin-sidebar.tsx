@@ -14,6 +14,7 @@ const sections: { title: string; items: { label: string; href: string }[] }[] = 
     title: 'Corretores e contas',
     items: [
       { label: 'Corretores', href: '/admin/corretores' },
+      { label: 'Verificações CRECI', href: '/admin/verificacoes' },
       { label: 'Usuários', href: '/admin/usuarios' },
       { label: 'Assinaturas', href: '/admin/assinaturas' },
       { label: 'Área do cliente', href: '/admin/client-portal' },
@@ -35,7 +36,7 @@ const sections: { title: string; items: { label: string; href: string }[] }[] = 
     items: [
       { label: 'Suporte', href: '/admin/suporte' },
       { label: 'Leads e acessos', href: '/admin/leads' },
-      { label: 'Comunicação', href: '/admin/comunicacao' },
+      { label: 'Comunicação / Pop-ups', href: '/admin/comunicacao' },
       { label: 'Financeiro', href: '/admin/financeiro' },
       { label: 'Relatórios', href: '/admin/relatorios' },
       { label: 'Auditoria', href: '/admin/auditoria' },

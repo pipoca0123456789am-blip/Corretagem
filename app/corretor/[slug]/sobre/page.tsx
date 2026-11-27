@@ -18,15 +18,15 @@ export default function PublicRealtorAboutPage() {
       <section className="relative isolate overflow-hidden">
         <img src={profile.coverImage} alt="" className="h-56 w-full object-cover md:h-72" />
         <div className="absolute inset-0 bg-black/45" />
-        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl items-end gap-4 px-4 pb-6 md:px-6">
+        <div className="absolute inset-x-0 bottom-0 mx-auto flex max-w-6xl min-w-0 items-end gap-4 px-4 pb-6 md:px-6">
           <img
             src={profile.photo}
             alt={profile.name}
-            className="h-24 w-24 rounded-2xl object-cover ring-2 ring-white md:h-32 md:w-32"
+            className="h-24 w-24 shrink-0 rounded-2xl object-cover ring-2 ring-white md:h-32 md:w-32"
           />
-          <div className="pb-1 text-white">
-            <h1 className="text-2xl font-bold md:text-4xl">{profile.name}</h1>
-            <p className="text-sm text-white/80">{profile.creci}</p>
+          <div className="min-w-0 flex-1 pb-1 text-white">
+            <h1 className="break-words text-2xl font-bold md:text-4xl">{profile.name}</h1>
+            <p className="truncate text-sm text-white/80">{profile.creci}</p>
           </div>
         </div>
       </section>

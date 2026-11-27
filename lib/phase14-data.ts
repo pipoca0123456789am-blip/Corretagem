@@ -125,6 +125,8 @@ export interface Subscription {
   graceUntil?: string
   pendingPlanId?: PlanId
   couponCode?: string
+  /** Plano definido pelo Super Admin (não sobrescrever no login demo). */
+  adminAssigned?: boolean
   propertiesUsed: number
   usersUsed: number
   campaignsUsed: number
@@ -387,7 +389,7 @@ export const addOnProducts: AddOnProduct[] = [
   {
     id: 'personalizado',
     name: 'Serviços personalizados',
-    description: 'Escopo sob medida com a equipe ImóvelHub.',
+    description: 'Escopo sob medida com a equipe Imovix.',
     price: 0,
     billing: 'unico',
     provisional: true,
@@ -453,6 +455,7 @@ function migrateSubscription(raw: Subscription & { planId: string }): Subscripti
     billingCycle: raw.billingCycle || 'mensal',
     campaignsUsed: raw.campaignsUsed ?? 0,
     addons: raw.addons || [],
+    adminAssigned: Boolean(raw.adminAssigned),
   }
 }
 
@@ -615,8 +618,9 @@ export function featureLabel(
 }
 
 /**
- * Garante assinatura Premium ativa no browser (acesso completo ao painel).
- * Enquanto o billing real não existir, libera o menu/rotas sem locks.
+ * Garante assinatura no browser para o painel do corretor.
+ * Se o Super Admin já atribuiu um plano, respeita essa escolha.
+ * Sem atribuição admin e sem Premium ativo, libera Premium (demo sem billing real).
  */
 export function ensureFullPlanAccess(realtorId?: number | null): Subscription | null {
   if (typeof window === 'undefined') return null
@@ -625,6 +629,10 @@ export function ensureFullPlanAccess(realtorId?: number | null): Subscription | 
   const now = new Date()
   const renews = new Date(now)
   renews.setFullYear(renews.getFullYear() + 1)
+
+  if (existing?.adminAssigned) {
+    return existing
+  }
 
   if (existing?.planId === 'premium' && existing.status === 'ativa') {
     return existing
@@ -640,6 +648,7 @@ export function ensureFullPlanAccess(realtorId?: number | null): Subscription | 
     billingCycle: existing?.billingCycle || 'anual',
     startedAt: existing?.startedAt || now.toISOString(),
     renewsAt: renews.toISOString(),
+    adminAssigned: false,
     propertiesUsed: existing?.propertiesUsed ?? 0,
     usersUsed: existing?.usersUsed ?? 1,
     campaignsUsed: existing?.campaignsUsed ?? 0,
@@ -647,6 +656,66 @@ export function ensureFullPlanAccess(realtorId?: number | null): Subscription | 
     history: [
       ...(existing?.history || []),
       { id: `h-full-${Date.now()}`, label: 'Acesso Premium liberado', at: now.toISOString() },
+    ],
+  })
+}
+
+/**
+ * Super Admin atribui (ou cria) plano SaaS para um corretor parceiro.
+ * Grava no Postgres (ih_realtor_plan_assignments) e espelha no cache local de billing.
+ */
+export function adminAssignRealtorPlan(
+  realtorId: number,
+  planId: PlanId | string,
+  options?: { realtorName?: string; activate?: boolean }
+): Subscription {
+  const target = migratePlanId(planId)
+  const existing = getRealtorSubscription(realtorId)
+  const now = new Date()
+  const renews = new Date(now)
+  renews.setMonth(renews.getMonth() + 1)
+  const planLabel = getPlan(target)?.name || target
+  const activate = options?.activate !== false
+
+  if (typeof window !== 'undefined') {
+    void fetch('/api/admin/plan-assignments', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        realtorId,
+        planId: target,
+        realtorName: options?.realtorName || existing?.realtorName || 'Corretor',
+        activate,
+      }),
+    }).catch(() => undefined)
+  }
+
+  return upsertSubscription({
+    id: existing?.id || `sub-admin-${realtorId}`,
+    realtorId,
+    realtorName: options?.realtorName || existing?.realtorName || 'Corretor',
+    planId: target,
+    status: activate ? 'ativa' : existing?.status || 'ativa',
+    paymentStatus: 'aprovado',
+    billingCycle: existing?.billingCycle || 'mensal',
+    startedAt: existing?.startedAt || now.toISOString().slice(0, 10),
+    renewsAt: existing?.renewsAt || renews.toISOString().slice(0, 10),
+    trialEndsAt: undefined,
+    pendingPlanId: undefined,
+    graceUntil: undefined,
+    adminAssigned: true,
+    propertiesUsed: existing?.propertiesUsed ?? 0,
+    usersUsed: existing?.usersUsed ?? 1,
+    campaignsUsed: existing?.campaignsUsed ?? 0,
+    addons: existing?.addons || [],
+    history: [
+      {
+        id: `h-admin-${Date.now()}`,
+        label: `Plano atribuído pelo Super Admin: ${planLabel}`,
+        at: now.toLocaleString('pt-BR'),
+      },
+      ...(existing?.history || []),
     ],
   })
 }
@@ -717,6 +786,7 @@ export function simulateUpgrade(targetPlanId: PlanId, realtorId?: number | null)
     planId: target,
     pendingPlanId: undefined,
     graceUntil: undefined,
+    adminAssigned: false,
     status: sub.status === 'trial' || sub.status === 'limitado' ? 'ativa' : sub.status === 'cancelada' ? 'ativa' : sub.status,
     paymentStatus: 'aprovado',
     history: [
@@ -740,11 +810,12 @@ export function simulateDowngrade(targetPlanId: PlanId, realtorId?: number | nul
     ...sub,
     pendingPlanId: target,
     graceUntil,
+    adminAssigned: false,
     status: 'adequacao',
     history: [
       {
         id: `h-${Date.now()}`,
-        label: `Downgrade solicitado para ${getPlan(target)?.name || target} — adequação até ${graceUntil}`,
+        label: `Downgrade solicitado para ${getPlan(target)?.name || target}. Adequação até ${graceUntil}`,
         at: new Date().toLocaleString('pt-BR'),
       },
       ...sub.history,

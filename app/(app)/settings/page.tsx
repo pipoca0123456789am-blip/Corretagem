@@ -51,7 +51,7 @@ export default function SettingsPage() {
         >
           <p className="font-semibold text-foreground">Aplicativo</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Instalar o ImóvelHub Corretor no computador ou celular, ver instruções e status da instalação.
+            Instalar o Imovix Corretor no computador ou celular, ver instruções e status da instalação.
           </p>
         </Link>
 

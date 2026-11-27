@@ -64,7 +64,7 @@ function logDev(input: SendEmailInput, provider: EmailProviderName) {
 
 async function sendResend(input: SendEmailInput): Promise<EmailSendResult> {
   const key = process.env.RESEND_API_KEY?.trim()
-  const from = process.env.EMAIL_FROM?.trim() || 'ImóvelHub <onboarding@resend.dev>'
+  const from = process.env.EMAIL_FROM?.trim() || 'Imovix <onboarding@resend.dev>'
   if (!key) {
     return { ok: false, provider: 'resend', error: 'RESEND_API_KEY ausente' }
   }
@@ -155,7 +155,7 @@ export async function sendEmail(input: SendEmailInput): Promise<EmailSendResult>
 export async function sendOtpEmail(to: string, code: string): Promise<EmailSendResult> {
   return sendEmail({
     to,
-    subject: 'Seu código de verificação — ImóvelHub',
+    subject: 'Seu código de verificação — Imovix',
     text: `Seu código de verificação é: ${code}\n\nVálido por 10 minutos. Se não solicitou, ignore este e-mail.`,
     html: `<p>Seu código de verificação é: <strong>${code}</strong></p><p>Válido por 10 minutos.</p>`,
     sensitiveHint: code,
@@ -169,7 +169,7 @@ export async function sendPasswordResetEmail(
 ): Promise<EmailSendResult> {
   return sendEmail({
     to,
-    subject: 'Redefinição de senha — ImóvelHub',
+    subject: 'Redefinição de senha — Imovix',
     text: `Use o link para redefinir sua senha (válido 30 min):\n${resetUrl}\n\nSe não solicitou, ignore este e-mail.`,
     html: `<p>Use o link para redefinir sua senha (válido 30 min):</p><p><a href="${resetUrl}">${resetUrl}</a></p>`,
     sensitiveHint: token,

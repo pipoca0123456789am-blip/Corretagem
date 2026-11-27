@@ -6,12 +6,10 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
-  FolderKanban,
   Globe2,
   Lock,
   Menu,
   Sparkles,
-  TrendingUp,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/design-system/buttons/button'
@@ -34,8 +32,8 @@ import {
 
 const faqs = [
   {
-    q: 'Para quem é o ImóvelHub?',
-    a: 'Para corretores autônomos, equipes e pequenas imobiliárias que querem centralizar imóveis, clientes e presença digital.',
+    q: 'Para quem é o Imovix?',
+    a: 'Para corretores autônomos, equipes e pequenas imobiliárias que querem centralizar imóveis, clientes e presença digital, sem misturar carteira com outro corretor.',
   },
   {
     q: 'O Meu Site está incluído?',
@@ -43,7 +41,7 @@ const faqs = [
   },
   {
     q: 'Posso usar meu próprio domínio?',
-    a: 'Sim. Conecte um domínio existente ou pesquise um novo. Valores variam por extensão — a partir de R$ 69,90/ano.',
+    a: 'Sim. Conecte um domínio existente ou pesquise um novo. Valores variam por extensão, a partir de R$ 69,90/ano.',
   },
   {
     q: 'Minha carteira fica isolada?',
@@ -59,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Como funciona a IA?',
-    a: 'Cada corretor pode ter um agente vinculado só à própria carteira — qualificação, sugestão de imóveis, agendamento e transferência humana.',
+    a: 'Cada corretor pode ter um agente vinculado só à própria carteira: qualificação, sugestão de imóveis, agendamento e transferência humana.',
   },
   {
     q: 'Qual diferença entre Meu Site e Template?',
@@ -77,7 +75,7 @@ const faqs = [
 
 const planCopy: Record<string, { pitch: string; cta: string; bullets: string[] }> = {
   essencial: {
-    pitch: 'Organize e profissionalize sua operação.',
+    pitch: 'Para sair da planilha e ter operação limpa.',
     cta: 'Começar com o Essencial',
     bullets: [
       'Até 30 imóveis',
@@ -89,7 +87,7 @@ const planCopy: Record<string, { pitch: string; cta: string; bullets: string[] }
     ],
   },
   profissional: {
-    pitch: 'Operação comercial completa para crescer.',
+    pitch: 'Para quem já vende e precisa de ritmo comercial.',
     cta: 'Escolher Profissional',
     bullets: [
       'Até 150 imóveis',
@@ -101,7 +99,7 @@ const planCopy: Record<string, { pitch: string; cta: string; bullets: string[] }
     ],
   },
   premium: {
-    pitch: 'Escala e controle para equipes.',
+    pitch: 'Para equipes que precisam de controle sem misturar carteiras.',
     cta: 'Escolher Premium',
     bullets: [
       'Até 500 imóveis',
@@ -130,32 +128,30 @@ export function LandingPage() {
 
   const nav = [
     { href: '#produto', label: 'Produto' },
-    { href: '#recursos', label: 'Recursos' },
+    { href: '/demonstracao', label: 'Demonstração' },
     { href: '#meu-site', label: 'Meu Site' },
-    { href: '#templates', label: 'Templates' },
     { href: '#planos', label: 'Planos' },
-    { href: '#equipes', label: 'Para equipes' },
+    { href: '#equipes', label: 'Equipes' },
   ]
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#FAFAF8] text-[#1C2434] antialiased">
-      <div className="border-b border-stone-200/80 bg-white px-4 py-2 text-center text-[11px] text-stone-500">
-        Ambiente de demonstração — algumas integrações e cobranças ainda são simuladas.
-      </div>
-
+    <div className="landing-page min-h-screen overflow-x-hidden antialiased">
       <header
         className={`sticky top-0 z-50 border-b transition-all ${
           scrolled
             ? 'border-stone-200/90 bg-white/95 shadow-sm backdrop-blur'
-            : 'border-transparent bg-[#FAFAF8]/90 backdrop-blur'
+            : 'border-transparent bg-[#F0F4F9]/88 backdrop-blur'
         }`}
       >
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 md:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <img src="/icon.svg" alt="ImóvelHub" className="h-8 w-8 rounded-lg" />
-            <span className="text-lg font-bold tracking-tight text-stone-900">ImóvelHub</span>
+            <img
+              src="/logo.png"
+              alt="Imovix. Sua imobiliária em movimento."
+              className="h-10 w-auto rounded-lg shadow-sm"
+            />
           </Link>
-          <nav className="hidden items-center gap-6 lg:flex">
+          <nav className="hidden items-center gap-7 lg:flex">
             {nav.map((item) => (
               <a
                 key={item.href}
@@ -173,7 +169,7 @@ export function LandingPage() {
               </Button>
             </Link>
             <Link href="/signup">
-              <Button size="sm" className="bg-[#C45C26] hover:bg-[#A84C1F]">
+              <Button size="sm" className="bg-[#3B82F6] hover:bg-[#1D4ED8]">
                 Começar grátis
               </Button>
             </Link>
@@ -201,7 +197,7 @@ export function LandingPage() {
                 </Button>
               </Link>
               <Link href="/signup" onClick={() => setMenuOpen(false)}>
-                <Button className="w-full bg-[#C45C26]">Começar grátis</Button>
+                <Button className="w-full bg-[#3B82F6]">Começar grátis</Button>
               </Link>
             </div>
           </div>
@@ -209,154 +205,115 @@ export function LandingPage() {
       </header>
 
       {/* HERO */}
-      <section className="relative overflow-hidden border-b border-stone-200/70">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(196,92,38,0.07),_transparent_50%)]" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:grid-cols-2 md:gap-12 md:px-6 md:py-16 lg:py-20">
-          <div>
-            <span className="inline-flex rounded-full border border-stone-200 bg-white px-3 py-1 text-[11px] font-semibold tracking-wide text-stone-600 shadow-sm">
-              PLATAFORMA COMPLETA PARA CORRETORES
-            </span>
-            <h1 className="mt-5 text-4xl font-bold leading-[1.05] tracking-tight text-stone-900 md:text-5xl lg:text-[3.4rem]">
-              Sua carteira.
-              <br />
-              Seus clientes.
-              <br />
-              Sua operação.
+      <section className="relative overflow-hidden border-b border-stone-200/50">
+        <div className="landing-atmosphere" aria-hidden>
+          <div className="landing-atmosphere-wash" />
+          <div className="landing-atmosphere-lines" />
+          <div className="landing-atmosphere-grid" />
+          <div className="landing-atmosphere-photo" />
+        </div>
+        <div className="relative mx-auto grid max-w-6xl min-w-0 items-center gap-10 px-4 py-14 md:grid-cols-2 md:gap-12 md:px-6 md:py-20 lg:py-24">
+          <div className="landing-fade-up min-w-0">
+            <p className="landing-hero-brand break-words font-display text-4xl font-bold tracking-tight text-[#0B1B32] sm:text-6xl md:text-7xl">
+              Imovi<span className="text-[#06B6D4]">x</span>
+            </p>
+            <h1 className="mt-4 max-w-lg break-words font-display text-xl font-semibold leading-snug tracking-tight text-[#0B1B32] sm:text-2xl md:text-3xl lg:text-[2.15rem]">
+              Sua imobiliária em movimento.
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-stone-600 md:text-lg">
-              Gerencie imóveis, organize seus leads, acompanhe negociações e tenha sua própria presença
-              digital em uma plataforma criada para a rotina do corretor.
+            <p className="mt-5 max-w-md break-words text-base leading-relaxed text-stone-600 md:text-lg">
+              Imóveis, leads, visitas e Meu Site na mesma operação, feita para o dia a dia do corretor,
+              com carteira isolada.
             </p>
-            <p className="mt-4 text-sm font-semibold text-stone-900">
-              Sem dividir seus clientes com outros corretores.
+            <p className="mt-3 text-sm font-semibold text-[#0B1B32]">
+              Seus clientes não ficam na vitrine de ninguém.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link href="/signup">
-                <Button size="lg" className="w-full bg-[#C45C26] hover:bg-[#A84C1F] sm:w-auto">
+                <Button size="lg" className="w-full bg-[#3B82F6] hover:bg-[#1D4ED8] sm:w-auto">
                   Começar grátis
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
-              <a href="#produto">
+              <Link href="/demonstracao">
                 <Button
                   size="lg"
                   variant="outline"
-                  className="w-full border-stone-300 bg-white text-stone-800 sm:w-auto"
+                  className="w-full border-stone-300 bg-white/80 text-stone-800 sm:w-auto"
                 >
-                  Ver como funciona
+                  Ver demonstração
                 </Button>
-              </a>
+              </Link>
             </div>
-            <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
-              {['Meu Site incluído', 'CRM imobiliário', 'Acesso pelo celular'].map((item) => (
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-stone-600">
+              {['Meu Site incluso', 'CRM do corretor', 'Carteira isolada'].map((item) => (
                 <li key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-[#C45C26]" />
+                  <Check className="h-4 w-4 text-[#3B82F6]" />
                   {item}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="pb-10 sm:pb-8">
+          <div className="landing-fade-up-delay pb-10 sm:pb-8">
             <HeroComposition />
           </div>
         </div>
       </section>
 
       {/* TRANSFORMAÇÃO */}
-      <section id="produto" className="border-b border-stone-200 bg-white py-14 md:py-16">
+      <section id="produto" className="relative border-b border-stone-200/60 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <h2 className="max-w-2xl text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-            Gerenciar imóveis não deveria significar gerenciar cinco ferramentas.
+          <h2 className="font-display max-w-2xl break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+            WhatsApp, planilha e portal. E o lead some no meio.
           </h2>
-          <div className="mt-10 grid items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
-            <div className="rounded-2xl border border-dashed border-stone-300 bg-[#F7F6F2] p-5">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-stone-500">Antes</p>
+          <p className="mt-4 max-w-xl text-stone-600">
+            O Imovix junta a operação numa só rotina, do cadastro do imóvel ao fechamento.
+          </p>
+          <div className="mt-10 grid items-stretch gap-8 md:grid-cols-[1fr_auto_1fr] md:gap-6">
+            <div className="bg-[#F3F6FB] px-5 py-6 md:px-6">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">Hoje</p>
               <div className="flex flex-wrap gap-2">
                 {['WhatsApp', 'Planilha', 'Agenda', 'Arquivos', 'Portais'].map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-600 shadow-sm"
-                  >
+                  <span key={item} className="bg-white px-3 py-2 text-sm text-stone-600 shadow-sm">
                     {item}
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-sm text-stone-500">Operação espalhada. Oportunidades se perdem.</p>
+              <p className="mt-5 text-sm text-stone-500">Ferramentas soltas. Follow-up esquecido.</p>
             </div>
-            <div className="flex justify-center">
-              <ArrowRight className="h-6 w-6 text-[#C45C26]" />
+            <div className="flex items-center justify-center">
+              <ArrowRight className="h-5 w-5 text-[#3B82F6]" />
             </div>
-            <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-md">
-              <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#C45C26]">ImóvelHub</p>
+            <div className="bg-[#0B1B32] px-5 py-6 text-white md:px-6">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.14em] text-[#06B6D4]">Com Imovix</p>
               <div className="flex flex-wrap gap-2">
-                {['Imóveis', 'Clientes', 'CRM', 'Agenda', 'Financeiro', 'Meu Site'].map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-lg bg-stone-900 px-3 py-2 text-sm font-medium text-white"
-                  >
+                {['Imóveis', 'Clientes', 'CRM', 'Agenda', 'Meu Site'].map((item) => (
+                  <span key={item} className="bg-white/10 px-3 py-2 text-sm font-medium text-white">
                     {item}
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-sm font-medium text-stone-800">Tudo conectado à mesma operação.</p>
+              <p className="mt-5 text-sm text-stone-300">Uma operação. Uma carteira. Seu nome.</p>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3 BENEFÍCIOS */}
-      <section id="recursos" className="border-b border-stone-200 bg-[#F7F6F2] py-14 md:py-16">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <div className="grid gap-6 md:grid-cols-3">
-            {[
-              {
-                icon: FolderKanban,
-                t: 'Organize',
-                d: 'Todo o relacionamento com seus clientes em um único lugar.',
-              },
-              {
-                icon: Globe2,
-                t: 'Divulgue',
-                d: 'Tenha sua própria vitrine profissional para apresentar seus imóveis.',
-              },
-              {
-                icon: TrendingUp,
-                t: 'Converta',
-                d: 'Acompanhe cada oportunidade do primeiro contato ao fechamento.',
-              },
-            ].map((b) => {
-              const Icon = b.icon
-              return (
-                <div key={b.t} className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#C45C26]/10">
-                    <Icon className="h-5 w-5 text-[#C45C26]" />
-                  </div>
-                  <h3 className="text-xl font-bold text-stone-900">{b.t}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-stone-600">{b.d}</p>
-                </div>
-              )
-            })}
           </div>
         </div>
       </section>
 
       {/* IMÓVEIS */}
-      <section className="border-b border-stone-200 bg-white py-14 md:py-16">
+      <section id="recursos" className="border-b border-stone-200/70 bg-[#F3F6FB] py-16 md:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C45C26]">Imóveis</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Seus imóveis organizados e prontos para serem apresentados.
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#3B82F6]">Imóveis</p>
+            <h2 className="font-display mt-2 break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+              Cadastre uma vez. Apresente onde precisar.
             </h2>
             <p className="mt-4 text-stone-600">
-              Cadastre uma vez: fotos, valores, status e páginas públicas ficam na mesma operação — e
-              podem aparecer automaticamente no Meu Site.
+              Fotos, valores e status ficam na mesma ficha e alimentam o Meu Site sem retrabalho.
             </p>
-            <ul className="mt-6 space-y-2 text-sm text-stone-700">
-              {['Fotos reais e ficha completa', 'Publicação controlada', 'Links para compartilhar', 'Métricas de visualização'].map(
+            <ul className="mt-6 space-y-2.5 text-sm text-stone-700">
+              {['Ficha completa com fotos reais', 'Publicação sob o seu controle', 'Link pronto para compartilhar'].map(
                 (i) => (
                   <li key={i} className="flex items-center gap-2">
-                    <Check className="h-4 w-4 text-[#C45C26]" />
+                    <Check className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                     {i}
                   </li>
                 )
@@ -367,73 +324,69 @@ export function LandingPage() {
         </div>
       </section>
 
-      {/* CRM */}
-      <section className="border-b border-stone-200 bg-[#FAFAF8] py-14 md:py-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
-          <div className="md:order-2">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C45C26]">CRM</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Você sabe exatamente em que etapa cada cliente está.
-            </h2>
-            <p className="mt-4 text-stone-600">
-              Do primeiro contato ao fechamento — com próxima ação clara e carteira isolada.
-            </p>
-          </div>
-          <div className="md:order-1">
-            <CrmPreview />
-          </div>
-        </div>
-      </section>
-
-      {/* JORNADA */}
-      <section className="border-b border-stone-200 bg-white py-14 md:py-16">
+      {/* CRM + JORNADA */}
+      <section className="border-b border-stone-200/70 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <h2 className="text-center text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-            Do primeiro contato ao fechamento.
-          </h2>
-          <div className="mt-10">
+          <div className="grid items-center gap-10 md:grid-cols-2">
+            <div className="md:order-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#3B82F6]">CRM</p>
+              <h2 className="font-display mt-2 break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+                Você sabe a próxima ação de cada cliente.
+              </h2>
+              <p className="mt-4 text-stone-600">
+                Do primeiro contato ao fechamento, com etapa clara e carteira só sua, sem disputa
+                por lead dentro da plataforma.
+              </p>
+            </div>
+            <div className="md:order-1">
+              <CrmPreview />
+            </div>
+          </div>
+          <div className="mt-14">
+            <p className="mb-6 text-center text-sm font-semibold text-stone-500">A jornada na prática</p>
             <JourneyTimeline />
           </div>
         </div>
       </section>
 
       {/* MEU SITE */}
-      <section id="meu-site" className="border-b border-stone-200 bg-[#F3F1EB] py-14 md:py-20">
-        <div className="mx-auto max-w-6xl px-4 md:px-6">
+      <section id="meu-site" className="relative overflow-hidden border-b border-stone-200/70 bg-[#0B1B32] py-16 text-white md:py-20">
+        <div className="landing-atmosphere landing-atmosphere--dark" aria-hidden>
+          <div className="landing-atmosphere-lines opacity-50" />
+        </div>
+        <div className="relative mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#C45C26]">Presença digital</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Um site imobiliário para chamar de seu.
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#06B6D4]">Meu Site</p>
+            <h2 className="font-display mt-2 break-words text-2xl font-bold tracking-tight sm:text-3xl md:text-4xl">
+              Sua vitrine. Seu link. Seus imóveis.
             </h2>
-            <p className="mt-4 text-stone-600">
-              Todo corretor do ImóvelHub recebe automaticamente uma vitrine própria para apresentar
-              seus imóveis e captar clientes.
+            <p className="mt-4 text-stone-300">
+              Todo corretor no Imovix ganha um site próprio para captar e atender, já ligado ao CRM.
             </p>
           </div>
           <div className="mt-10 grid items-start gap-8 lg:grid-cols-[1.1fr_0.9fr]">
             <WebsitePreview />
             <div className="space-y-5">
-              <ul className="space-y-3 text-sm text-stone-700">
+              <ul className="space-y-3 text-sm text-stone-200">
                 {[
-                  'Link exclusivo',
-                  'Imóveis automáticos',
-                  'Formulário de captação',
-                  'WhatsApp',
-                  'Área do cliente',
-                  'CRM integrado',
+                  'Link exclusivo com o seu nome',
+                  'Imóveis publicados automaticamente',
+                  'Formulário de captação no CRM',
+                  'WhatsApp na vitrine',
+                  'Área do cliente vinculada a você',
                 ].map((i) => (
-                  <li key={i} className="flex items-center gap-2 rounded-xl border border-stone-200/80 bg-white/70 px-4 py-3">
-                    <Check className="h-4 w-4 shrink-0 text-[#C45C26]" />
+                  <li key={i} className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-[#06B6D4]" />
                     {i}
                   </li>
                 ))}
               </ul>
-              <p className="rounded-xl border border-stone-200 bg-white px-4 py-3 font-mono text-sm text-stone-800">
-                imovelhub.com.br/joao-silva
+              <p className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-mono text-sm text-[#06B6D4]">
+                imovix.com.br/joao-silva
               </p>
               <Link href="/signup">
-                <Button className="bg-[#C45C26] hover:bg-[#A84C1F]">
-                  Conhecer o Meu Site
+                <Button className="bg-[#3B82F6] hover:bg-[#1D4ED8]">
+                  Ativar Meu Site
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
@@ -443,18 +396,15 @@ export function LandingPage() {
       </section>
 
       {/* ÁREA DO CLIENTE */}
-      <section className="border-b border-stone-200 bg-white py-14 md:py-16">
+      <section className="border-b border-stone-200/70 bg-white py-16 md:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
           <div>
-            <h2 className="text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Seu cliente também ganha uma experiência melhor.
+            <h2 className="font-display break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+              O cliente acompanha e continua sendo seu.
             </h2>
             <p className="mt-4 text-stone-600">
-              Portal privado com imóveis recomendados, favoritos, visitas, propostas e documentos —
-              vinculado ao corretor responsável.
-            </p>
-            <p className="mt-5 text-sm font-semibold text-stone-900">
-              O cliente permanece vinculado ao corretor responsável.
+              Portal privado com imóveis recomendados, favoritos, visitas, propostas e documentos.
+              Sempre com o corretor responsável.
             </p>
           </div>
           <ClientPortalPreview />
@@ -462,27 +412,27 @@ export function LandingPage() {
       </section>
 
       {/* IA */}
-      <section className="border-b border-stone-200 bg-[#1C2434] py-14 text-white md:py-16">
+      <section className="border-b border-stone-200/70 bg-[#F3F6FB] py-16 md:py-20">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 md:grid-cols-2 md:px-6">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">IA + WhatsApp</p>
-            <h2 className="mt-2 text-3xl font-bold tracking-tight md:text-4xl">
-              Seu atendimento continua mesmo quando você está em uma visita.
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#3B82F6]">IA + WhatsApp</p>
+            <h2 className="font-display mt-2 break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+              Em visita? O atendimento não para.
             </h2>
-            <p className="mt-4 text-stone-300">
-              Qualificação, recomendação de imóveis, agendamento, follow-up e transferência humana —
-              sempre na sua carteira.
+            <p className="mt-4 text-stone-600">
+              Qualificação, sugestão de imóveis, agendamento e passagem humana, sempre na sua
+              carteira, nunca na de outro corretor.
             </p>
-            <ul className="mt-6 grid gap-2 text-sm text-stone-300 sm:grid-cols-2">
+            <ul className="mt-6 grid gap-2 text-sm text-stone-700 sm:grid-cols-2">
               {['Qualificação', 'Recomendação', 'Agendamento', 'Follow-up', 'Transferência humana'].map((i) => (
                 <li key={i} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-orange-300" />
+                  <Check className="h-4 w-4 text-[#3B82F6]" />
                   {i}
                 </li>
               ))}
             </ul>
             <a href="#servicos" className="mt-7 inline-block">
-              <Button className="bg-[#C45C26] hover:bg-[#A84C1F]">Conhecer a IA</Button>
+              <Button className="bg-[#3B82F6] hover:bg-[#1D4ED8]">Ver add-on de IA</Button>
             </a>
           </div>
           <AiConversationPreview />
@@ -490,15 +440,16 @@ export function LandingPage() {
       </section>
 
       {/* ISOLAMENTO */}
-      <section className="border-b border-stone-200 bg-[#FAFAF8] py-14 md:py-16">
+      <section className="border-b border-stone-200/70 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-xl text-center">
-            <Lock className="mx-auto h-6 w-6 text-[#C45C26]" />
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Sua carteira continua sendo sua.
+            <Lock className="mx-auto h-6 w-6 text-[#3B82F6]" />
+            <h2 className="font-display mt-3 break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+              Carteira isolada. Ponto.
             </h2>
             <p className="mt-3 text-stone-600">
-              Nenhum cliente precisa disputar atenção dentro de uma vitrine compartilhada.
+              Imóveis, leads, conversas e IA ficam separados por corretor. Sem marketplace interno
+              disputando o seu cliente.
             </p>
           </div>
           <div className="mt-10">
@@ -508,20 +459,20 @@ export function LandingPage() {
       </section>
 
       {/* TEMPLATES */}
-      <section id="templates" className="border-b border-stone-200 bg-white py-14 md:py-16">
+      <section id="templates" className="border-b border-stone-200/70 bg-[#F3F6FB] py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="max-w-xl">
-              <h2 className="text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-                Quer uma vitrine ainda mais profissional?
+              <h2 className="font-display break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+                Quer um visual além do padrão?
               </h2>
               <p className="mt-3 text-stone-600">
-                Escolha um template e transforme seu Meu Site em uma página ainda mais personalizada.
+                Templates da galeria sobre o Meu Site. Mesmo CRM, apresentação mais alinhada à sua marca.
               </p>
-              <p className="mt-3 text-sm font-semibold text-stone-900">R$ 97 / 2 meses</p>
+              <p className="mt-3 text-sm font-semibold text-[#0B1B32]">R$ 97 / 2 meses</p>
             </div>
             <Link href="/signup">
-              <Button className="bg-[#C45C26]">Ver templates</Button>
+              <Button className="bg-[#3B82F6]">Ver templates</Button>
             </Link>
           </div>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
@@ -533,14 +484,14 @@ export function LandingPage() {
       </section>
 
       {/* PLANOS */}
-      <section id="planos" className="border-b border-stone-200 bg-[#F7F6F2] py-14 md:py-16">
+      <section id="planos" className="border-b border-stone-200/70 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="text-3xl font-bold tracking-tight text-stone-900 md:text-4xl">
-              Um plano para cada momento da sua operação.
+            <h2 className="font-display break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl md:text-4xl">
+              Escolha pelo tamanho da sua operação.
             </h2>
             <p className="mt-3 text-stone-600">
-              Comece organizando sua carteira e evolua conforme crescer.
+              Comece sozinho. Cresça com equipe, sem misturar carteiras.
             </p>
             {PLAN_PRICES_PROVISIONAL ? (
               <Badge className="mt-3" variant="info">
@@ -559,36 +510,36 @@ export function LandingPage() {
               return (
                 <div
                   key={plan.id}
-                  className={`relative flex flex-col rounded-2xl border bg-white p-6 ${
+                  className={`relative flex flex-col border bg-white p-6 ${
                     featured
-                      ? 'border-[#C45C26] shadow-[0_16px_50px_-20px_rgba(196,92,38,0.45)] lg:-mt-2 lg:pb-8 lg:pt-8'
-                      : 'border-stone-200 shadow-sm'
+                      ? 'border-[#3B82F6] shadow-[0_12px_40px_-24px_rgba(11,27,50,0.35)] lg:-mt-1 lg:pb-7 lg:pt-7'
+                      : 'border-stone-200'
                   }`}
                 >
                   {featured ? (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                      <span className="rounded-full bg-[#C45C26] px-3 py-1 text-[11px] font-semibold text-white">
+                      <span className="rounded-full bg-[#3B82F6] px-3 py-1 text-[11px] font-semibold text-white">
                         Mais escolhido
                       </span>
                     </div>
                   ) : null}
-                  <h3 className="text-xl font-bold text-stone-900">{plan.name.replace('Plano ', '')}</h3>
+                  <h3 className="text-xl font-bold text-[#0B1B32]">{plan.name.replace('Plano ', '')}</h3>
                   <p className="mt-2 text-sm text-stone-600">{copy.pitch}</p>
-                  <p className="mt-5 text-3xl font-bold text-stone-900">
+                  <p className="mt-5 text-3xl font-bold text-[#0B1B32]">
                     {formatCurrency(plan.monthlyPrice)}
                     <span className="text-base font-normal text-stone-500">/mês</span>
                   </p>
                   <ul className="mt-6 flex-1 space-y-2.5 text-sm text-stone-600">
                     {copy.bullets.map((b) => (
                       <li key={b} className="flex gap-2">
-                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#C45C26]" />
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#3B82F6]" />
                         {b}
                       </li>
                     ))}
                   </ul>
                   <Link href="/signup" className="mt-6 block">
                     <Button
-                      className={`w-full ${featured ? 'bg-[#C45C26] hover:bg-[#A84C1F]' : ''}`}
+                      className={`w-full ${featured ? 'bg-[#3B82F6] hover:bg-[#1D4ED8]' : ''}`}
                       variant={featured ? 'primary' : 'outline'}
                     >
                       {copy.cta}
@@ -601,7 +552,7 @@ export function LandingPage() {
           <div className="mt-8 text-center">
             <button
               type="button"
-              className="text-sm font-medium text-[#C45C26] hover:underline"
+              className="text-sm font-medium text-[#3B82F6] hover:underline"
               onClick={() => setCompareOpen((v) => !v)}
             >
               Comparar todos os recursos
@@ -627,9 +578,9 @@ export function LandingPage() {
                     { label: 'Usuários', values: ['1', '3', '10'] },
                     { label: 'Meu Site', values: ['Sim', 'Sim', 'Sim'] },
                     { label: 'CRM', values: ['Básico', 'Completo', 'Completo'] },
-                    { label: 'Financeiro', values: ['—', 'Sim', 'Sim'] },
-                    { label: 'Equipe', values: ['—', '—', 'Sim'] },
-                    { label: 'IA', values: ['—', 'Add-on', 'Add-on'] },
+                    { label: 'Financeiro', values: ['Não', 'Sim', 'Sim'] },
+                    { label: 'Equipe', values: ['Não', 'Não', 'Sim'] },
+                    { label: 'IA', values: ['Não', 'Add-on', 'Add-on'] },
                   ].map((row) => (
                     <tr key={row.label} className="border-t border-stone-100">
                       <td className="px-4 py-3 font-medium text-stone-800">{row.label}</td>
@@ -648,17 +599,19 @@ export function LandingPage() {
       </section>
 
       {/* SERVIÇOS */}
-      <section id="servicos" className="border-b border-stone-200 bg-white py-14 md:py-16">
+      <section id="servicos" className="border-b border-stone-200/70 bg-[#F3F6FB] py-16 md:py-20">
         <div className="mx-auto max-w-6xl px-4 md:px-6">
-          <h2 className="text-3xl font-bold tracking-tight text-stone-900">Personalize quando quiser.</h2>
-          <p className="mt-2 text-stone-600">Serviços complementares — separados dos planos mensais.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <h2 className="font-display break-words text-2xl font-bold tracking-tight text-[#0B1B32] sm:text-3xl">
+            Complementos quando a operação pedir.
+          </h2>
+          <p className="mt-2 text-stone-600">Separados do plano mensal. Você ativa só o que usa.</p>
+          <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-stone-200 bg-stone-200 sm:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 icon: Sparkles,
                 title: 'Template profissional',
                 price: 'R$ 97 / 2 meses',
-                text: 'Layouts profissionais com imóveis automáticos.',
+                text: 'Layouts da galeria com imóveis automáticos.',
                 cta: 'Ver templates',
               },
               {
@@ -685,12 +638,10 @@ export function LandingPage() {
             ].map((item) => {
               const Icon = item.icon
               return (
-                <div key={item.title} className="flex flex-col rounded-2xl border border-stone-200 bg-[#FAFAF8] p-5">
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm">
-                    <Icon className="h-4 w-4 text-[#C45C26]" />
-                  </div>
-                  <h3 className="font-bold text-stone-900">{item.title}</h3>
-                  <p className="mt-1 text-sm font-semibold text-[#C45C26]">{item.price}</p>
+                <div key={item.title} className="flex flex-col bg-white p-5">
+                  <Icon className="mb-3 h-4 w-4 text-[#3B82F6]" />
+                  <h3 className="font-bold text-[#0B1B32]">{item.title}</h3>
+                  <p className="mt-1 text-sm font-semibold text-[#3B82F6]">{item.price}</p>
                   <p className="mt-2 flex-1 text-sm text-stone-600">{item.text}</p>
                   <Link href="/signup" className="mt-4">
                     <Button variant="outline" size="sm" className="w-full border-stone-300 bg-white">
@@ -705,20 +656,20 @@ export function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="border-b border-stone-200 bg-[#FAFAF8] py-14 md:py-16">
+      <section id="faq" className="border-b border-stone-200/70 bg-white py-16 md:py-20">
         <div className="mx-auto max-w-3xl px-4 md:px-6">
-          <h2 className="text-center text-3xl font-bold text-stone-900">Perguntas frequentes</h2>
+          <h2 className="font-display break-words text-center text-2xl font-bold text-[#0B1B32] sm:text-3xl">Perguntas frequentes</h2>
           <div className="mt-8 space-y-2">
             {faqs.map((item, idx) => {
               const open = faqOpen === idx
               return (
-                <div key={item.q} className="rounded-xl border border-stone-200 bg-white">
+                <div key={item.q} className="rounded-xl border border-stone-200 bg-[#F3F6FB]/60">
                   <button
                     type="button"
                     className="flex w-full items-center justify-between gap-3 px-4 py-4 text-left"
                     onClick={() => setFaqOpen(open ? null : idx)}
                   >
-                    <span className="font-medium text-stone-900">{item.q}</span>
+                    <span className="font-medium text-[#0B1B32]">{item.q}</span>
                     <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition ${open ? 'rotate-180' : ''}`} />
                   </button>
                   {open ? (
@@ -734,17 +685,24 @@ export function LandingPage() {
       </section>
 
       {/* CTA FINAL */}
-      <section className="border-b border-stone-200 bg-[#1C2434] py-16 text-white md:py-20">
-        <div className="mx-auto max-w-3xl px-4 text-center md:px-6">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">
-            Transforme sua carteira em uma operação profissional.
+      <section className="relative overflow-hidden border-b border-stone-200/70 bg-[#0B1B32] py-16 text-white md:py-24">
+        <div className="landing-atmosphere landing-atmosphere--dark" aria-hidden>
+          <div className="landing-atmosphere-lines opacity-40" />
+          <div className="landing-atmosphere-grid opacity-25" />
+        </div>
+        <div className="relative mx-auto max-w-3xl px-4 text-center md:px-6">
+          <p className="font-display text-4xl font-bold tracking-tight md:text-5xl">
+            Imovi<span className="text-[#06B6D4]">x</span>
+          </p>
+          <h2 className="mt-5 font-display text-2xl font-semibold tracking-tight md:text-3xl">
+            Coloque sua carteira em movimento.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-stone-300">
-            Imóveis, clientes, atendimento e presença digital trabalhando juntos.
+          <p className="mx-auto mt-4 max-w-lg text-stone-300">
+            Imóveis, clientes, atendimento e Meu Site no mesmo fluxo, com isolamento de verdade.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link href="/signup">
-              <Button size="lg" className="w-full bg-[#C45C26] hover:bg-[#A84C1F] sm:w-auto">
+              <Button size="lg" className="w-full bg-[#3B82F6] hover:bg-[#1D4ED8] sm:w-auto">
                 Começar grátis
               </Button>
             </Link>
@@ -761,7 +719,7 @@ export function LandingPage() {
           <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-stone-300">
             {['Meu Site incluído', 'Acesso no celular', 'Carteira isolada'].map((i) => (
               <li key={i} className="inline-flex items-center gap-1.5">
-                <Check className="h-4 w-4 text-orange-300" />
+                <Check className="h-4 w-4 text-[#06B6D4]" />
                 {i}
               </li>
             ))}
@@ -773,35 +731,37 @@ export function LandingPage() {
       <footer className="bg-white">
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-2 lg:grid-cols-5 md:px-6">
           <div className="sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-2">
-              <img src="/icon.svg" alt="" className="h-8 w-8 rounded-lg" />
-              <span className="font-bold text-stone-900">ImóvelHub</span>
+            <div>
+              <img
+                src="/logo.png"
+                alt="Imovix"
+                className="h-12 w-auto rounded-lg shadow-sm"
+              />
+              <p className="mt-2 text-sm text-stone-500">Sua imobiliária em movimento.</p>
             </div>
             <p className="mt-3 max-w-xs text-sm text-stone-500">
-              PropTech para corretores, equipes e pequenas imobiliárias — com carteira isolada.
+              Plataforma para corretores, equipes e pequenas imobiliárias, com carteira isolada.
             </p>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-900">Produto</p>
+            <p className="text-sm font-semibold text-[#0B1B32]">Produto</p>
             <div className="mt-3 flex flex-col gap-2 text-sm text-stone-500">
               <a href="#produto">Plataforma</a>
-              <a href="#recursos">CRM</a>
               <a href="#recursos">Imóveis</a>
               <a href="#meu-site">Meu Site</a>
               <a href="#servicos">IA</a>
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-900">Recursos</p>
+            <p className="text-sm font-semibold text-[#0B1B32]">Recursos</p>
             <div className="mt-3 flex flex-col gap-2 text-sm text-stone-500">
               <a href="#templates">Templates</a>
               <a href="#servicos">Domínio</a>
-              <a href="#servicos">Aplicativo</a>
               <a href="#servicos">Página Premium</a>
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-900">Planos</p>
+            <p className="text-sm font-semibold text-[#0B1B32]">Planos</p>
             <div className="mt-3 flex flex-col gap-2 text-sm text-stone-500">
               <a href="#planos">Essencial</a>
               <a href="#planos">Profissional</a>
@@ -809,7 +769,7 @@ export function LandingPage() {
             </div>
           </div>
           <div>
-            <p className="text-sm font-semibold text-stone-900">Empresa</p>
+            <p className="text-sm font-semibold text-[#0B1B32]">Empresa</p>
             <div className="mt-3 flex flex-col gap-2 text-sm text-stone-500">
               <Link href="/contato">Contato</Link>
               <Link href="/termos">Termos</Link>
@@ -820,7 +780,7 @@ export function LandingPage() {
           </div>
         </div>
         <div className="border-t border-stone-200 px-4 py-4 text-center text-xs text-stone-400">
-          © {new Date().getFullYear()} ImóvelHub
+          © {new Date().getFullYear()} Imovix
         </div>
       </footer>
     </div>

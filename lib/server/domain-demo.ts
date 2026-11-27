@@ -38,8 +38,11 @@ export interface DemoDocument {
 }
 
 const PROPERTIES: DemoProperty[] = [
-  { id: 'p-1', title: 'Apartamento Centro', realtorId: 1, city: 'São Paulo', status: 'ativo' },
-  { id: 'p-2', title: 'Casa Jardins', realtorId: 1, city: 'São Paulo', status: 'ativo' },
+  { id: 'p-1', title: 'Apartamento 3 dorms com varanda', realtorId: 1, city: 'São Paulo', status: 'ativo' },
+  { id: 'p-2', title: 'Casa com jardim e churrasqueira', realtorId: 1, city: 'São Paulo', status: 'ativo' },
+  { id: 'p-3', title: 'Cobertura duplex nos Jardins', realtorId: 1, city: 'São Paulo', status: 'ativo' },
+  { id: 'p-4', title: 'Studio mobiliado em Moema', realtorId: 1, city: 'São Paulo', status: 'ativo' },
+  { id: 'p-5', title: 'Apartamento 2 dorms em Pinheiros', realtorId: 1, city: 'São Paulo', status: 'ativo' },
   { id: 'p-9', title: 'Cobertura Outro Corretor', realtorId: 99, city: 'Campinas', status: 'ativo' },
 ]
 
@@ -49,7 +52,36 @@ const CLIENTS: DemoClient[] = [
 ]
 
 const LEADS: DemoLead[] = [
-  { id: 'l-1', name: 'Lead Site', source: 'site', realtorId: 1 },
+  {
+    id: 'l-1',
+    name: 'Ana Paula Mendes',
+    source: 'site',
+    realtorId: 1,
+    email: 'ana.mendes@example.com',
+    phone: '(11) 97777-1001',
+    status: 'novo',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'l-2',
+    name: 'Carlos Eduardo Lima',
+    source: 'whatsapp',
+    realtorId: 1,
+    email: 'carlos.lima@example.com',
+    phone: '(11) 97777-1002',
+    status: 'novo',
+    createdAt: new Date().toISOString(),
+  },
+  {
+    id: 'l-3',
+    name: 'Marina Souza',
+    source: 'instagram',
+    realtorId: 1,
+    email: 'marina.souza@example.com',
+    phone: '(11) 97777-1003',
+    status: 'novo',
+    createdAt: new Date().toISOString(),
+  },
   { id: 'l-plat', name: 'Lead Plataforma', source: 'ads', realtorId: null },
   { id: 'l-9', name: 'Lead Outro', source: 'whatsapp', realtorId: 99 },
 ]

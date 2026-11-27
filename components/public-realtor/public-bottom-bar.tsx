@@ -39,7 +39,7 @@ export function PublicRealtorBottomBar({ profile }: { profile: PublicRealtorProf
           className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 text-center text-[10px] font-medium text-foreground hover:bg-muted sm:text-[11px]"
         >
           <UserPlus className="h-5 w-5 text-primary" />
-          Criar conta
+          Conta
         </Link>
       </div>
     </div>

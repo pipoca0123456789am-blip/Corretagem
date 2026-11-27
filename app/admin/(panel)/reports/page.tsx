@@ -81,7 +81,7 @@ export default function AdminReportsPage() {
             </p>
           </div>
           <ExportPrintBar
-            title="Relatório da plataforma — ImóvelHub"
+            title="Relatório da plataforma — Imovix"
             onExported={(msg) => setSuccess(msg)}
           />
         </div>

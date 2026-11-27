@@ -125,22 +125,22 @@ export default function SignupPage() {
   return (
     <div className="w-full">
       <div className="mb-8 flex justify-center">
-        <img src="/logo.png" alt="ImóvelHub" className="h-16 w-16 rounded-lg shadow-lg" />
+        <img src="/logo.png" alt="Imovix" className="h-16 w-auto rounded-xl shadow-lg" />
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-8 shadow-lg">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-lg sm:p-8">
         {step === 'basic' && (
           <>
-            <h1 className="mb-2 text-center text-2xl font-bold text-foreground">Criar Conta</h1>
-            <p className="mb-8 text-center text-muted-foreground">Junte-se à plataforma ImóvelHub</p>
+            <h1 className="mb-2 break-words text-center text-2xl font-bold text-foreground">Criar Conta</h1>
+            <p className="mb-8 text-center text-muted-foreground">Junte-se à plataforma Imovix</p>
 
             {error ? (
               <Alert variant="destructive" title="Erro" description={error} className="mb-6" />
             ) : null}
 
             <form onSubmit={handleBasicSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="min-w-0">
                   <label className="mb-2 block text-sm font-medium text-foreground">Primeiro Nome</label>
                   <Input
                     placeholder="João"

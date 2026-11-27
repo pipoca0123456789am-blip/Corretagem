@@ -23,7 +23,7 @@ export default function AdminFinancialPage() {
             Financeiro da plataforma
           </h1>
           <p className="text-muted-foreground mt-1">
-            Receita SaaS, assinaturas e indicadores globais do ImóvelHub
+            Receita SaaS, assinaturas e indicadores globais do Imovix
           </p>
         </div>
 

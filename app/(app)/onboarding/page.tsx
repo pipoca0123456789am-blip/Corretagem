@@ -1,464 +1,454 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/design-system/buttons/button'
 import { Input } from '@/components/design-system/forms/input'
-import { Checkbox } from '@/components/design-system/forms/checkbox'
+import { Select } from '@/components/design-system/forms/select'
 import { Alert } from '@/components/design-system/feedback/alert'
-import { Textarea } from '@/components/design-system/forms/textarea'
 import { Badge } from '@/components/design-system/feedback/badge'
+import { getAppSession, getUserEmail, getUserName } from '@/lib/auth'
+import {
+  BRAZIL_UFS,
+  fetchRealtorStatus,
+  idDocumentTypeLabels,
+  isCreciFormatValid,
+  MAX_DOCUMENT_BYTES,
+  submitRealtorVerificationApi,
+  uploadDocumentFile,
+  type IdDocumentType,
+} from '@/lib/realtor-verification-data'
 
 const steps = [
-  { id: 1, title: 'Dados Pessoais', description: 'Informações básicas' },
-  { id: 2, title: 'Dados Profissionais', description: 'Experiência' },
-  { id: 3, title: 'CRECI', description: 'Registro profissional' },
-  { id: 4, title: 'Região', description: 'Área de atuação' },
-  { id: 5, title: 'Especialidades', description: 'Nichos' },
-  { id: 6, title: 'Objetivos', description: 'Metas' },
-  { id: 7, title: 'Plano', description: 'Escolha seu plano' },
-  { id: 8, title: 'Confirmação', description: 'Pronto!' },
+  { id: 1, title: 'Dados pessoais', description: 'Como você aparece na plataforma' },
+  { id: 2, title: 'CRECI', description: 'Registro profissional obrigatório' },
+  { id: 3, title: 'Documento com foto', description: 'RG ou CNH para verificação' },
+  { id: 4, title: 'Confirmação', description: 'Revise e envie para aprovação' },
 ]
 
 export default function OnboardingPage() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
   const [loading, setLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [ready, setReady] = useState(false)
+  const [rejectionNote, setRejectionNote] = useState<string | null>(null)
 
   const [formData, setFormData] = useState({
-    // Step 1
-    firstName: '',
-    lastName: '',
+    fullName: '',
     phone: '',
-    // Step 2
-    yearsExperience: '',
-    properties: '',
-    // Step 3
-    createdNumber: '',
-    documentType: 'creci',
-    // Step 4
-    states: [] as string[],
-    // Step 5
-    specialties: [] as string[],
-    // Step 6
-    objectives: [] as string[],
-    // Step 7
-    plan: '',
+    creci: '',
+    creciUf: 'SP',
+    idDocumentType: 'cnh' as IdDocumentType,
+    documentFrontDataUrl: '',
+    documentFrontFileName: '',
+    documentBackDataUrl: '',
+    documentBackFileName: '',
   })
 
-  const handleNext = async () => {
-    setLoading(true)
-    setTimeout(() => {
-      if (currentStep < steps.length) {
-        setCurrentStep(currentStep + 1)
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      const session = getAppSession()
+      const status = await fetchRealtorStatus()
+      if (cancelled) return
+
+      if (!status.ok || !status.termsAccepted) {
+        if (session?.role !== 'assistente') {
+          router.replace('/onboarding/termos')
+          return
+        }
       }
-      setLoading(false)
-    }, 800)
+
+      const gate = status.accessGate
+      if (gate === 'approved') {
+        router.replace('/dashboard')
+        return
+      }
+      if (gate === 'pending_approval') {
+        router.replace('/onboarding/aguardando')
+        return
+      }
+
+      const existing = status.verification
+      if (existing?.status === 'rejected') {
+        setRejectionNote(
+          existing.adminNote || 'Documentação recusada. Corrija e envie novamente.'
+        )
+      }
+      const name = getUserName() || existing?.fullName || ''
+      setFormData((prev) => ({
+        ...prev,
+        fullName: existing?.fullName || name,
+        phone: existing?.phone || prev.phone,
+        creci: existing?.creci || prev.creci,
+        creciUf: existing?.creciUf || prev.creciUf,
+        idDocumentType: existing?.idDocumentType || prev.idDocumentType,
+        documentFrontDataUrl: existing?.documentFrontDataUrl || '',
+        documentFrontFileName: existing?.documentFrontFileName || '',
+        documentBackDataUrl: existing?.documentBackDataUrl || '',
+        documentBackFileName: existing?.documentBackFileName || '',
+      }))
+      setReady(true)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [router])
+
+  const validateStep = (): boolean => {
+    setError('')
+    if (currentStep === 1) {
+      if (!formData.fullName.trim()) {
+        setError('Informe seu nome completo.')
+        return false
+      }
+      if (!formData.phone.trim()) {
+        setError('Informe um telefone para contato.')
+        return false
+      }
+    }
+    if (currentStep === 2) {
+      if (!isCreciFormatValid(formData.creci)) {
+        setError('CRECI inválido. Use 4–8 dígitos, com F ou J opcional (ex.: 123456-F).')
+        return false
+      }
+      if (!formData.creciUf) {
+        setError('Selecione a UF do CRECI.')
+        return false
+      }
+    }
+    if (currentStep === 3) {
+      if (!formData.documentFrontDataUrl) {
+        setError('Envie a foto da frente do documento com foto (obrigatório).')
+        return false
+      }
+    }
+    return true
+  }
+
+  const handleNext = () => {
+    if (!validateStep()) return
+    if (currentStep < steps.length) setCurrentStep(currentStep + 1)
   }
 
   const handlePrevious = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1)
+    setError('')
+    if (currentStep > 1) setCurrentStep(currentStep - 1)
+  }
+
+  const handleFrontUpload = async (file: File | undefined) => {
+    setError('')
+    if (!file) return
+    const result = await uploadDocumentFile(file, 'front')
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    setFormData((prev) => ({
+      ...prev,
+      documentFrontDataUrl: result.url,
+      documentFrontFileName: result.fileName,
+    }))
+  }
+
+  const handleBackUpload = async (file: File | undefined) => {
+    setError('')
+    if (!file) {
+      setFormData((prev) => ({
+        ...prev,
+        documentBackDataUrl: '',
+        documentBackFileName: '',
+      }))
+      return
+    }
+    const result = await uploadDocumentFile(file, 'back')
+    if (!result.ok) {
+      setError(result.error)
+      return
+    }
+    setFormData((prev) => ({
+      ...prev,
+      documentBackDataUrl: result.url,
+      documentBackFileName: result.fileName,
+    }))
+  }
+
+  const handleSubmit = async () => {
+    if (!validateStep()) return
+    setLoading(true)
+    setError('')
+    try {
+      const session = getAppSession()
+      const email = session?.email || getUserEmail()
+      if (!email || !session) {
+        setError('Sessão expirada. Faça login novamente.')
+        return
+      }
+      const result = await submitRealtorVerificationApi({
+        fullName: formData.fullName,
+        phone: formData.phone,
+        creci: formData.creci,
+        creciUf: formData.creciUf,
+        idDocumentType: formData.idDocumentType,
+        documentFrontDataUrl: formData.documentFrontDataUrl,
+        documentBackDataUrl: formData.documentBackDataUrl || null,
+        documentFrontFileName: formData.documentFrontFileName,
+        documentBackFileName: formData.documentBackFileName || null,
+      })
+      if (!result.ok) {
+        setError(result.error)
+        return
+      }
+      router.push('/onboarding/aguardando')
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleComplete = async () => {
-    setLoading(true)
-    setTimeout(() => {
-      router.push('/dashboard')
-      setLoading(false)
-    }, 1000)
-  }
-
-  const toggleArrayItem = (array: string[], item: string) => {
-    return array.includes(item)
-      ? array.filter((i) => i !== item)
-      : [...array, item]
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-4">
+        <p className="text-sm text-muted-foreground">Carregando onboarding…</p>
+      </div>
+    )
   }
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-8">
-      <div className="max-w-3xl mx-auto">
-        {/* Header */}
+      <div className="mx-auto max-w-2xl">
         <div className="mb-8">
-          <img src="/logo.png" alt="ImóvelHub" className="w-12 h-12 rounded-lg mb-4" />
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            Bem-vindo ao ImóvelHub
+          <img src="/logo.png" alt="Imovix" className="mb-4 h-12 w-auto rounded-xl" />
+          <h1 className="mb-2 text-2xl font-bold text-foreground md:text-3xl">
+            Verificação profissional
           </h1>
           <p className="text-muted-foreground">
-            Vamos configurar seu perfil em {steps.length} passos
+            Termo aceito. Agora informe o CRECI e um documento com foto. Após o envio, o admin
+            precisa aprovar para liberar o painel.
           </p>
         </div>
 
-        {/* Progress Indicator */}
-        <div className="mb-8">
-          <div className="flex justify-between mb-4">
+        <div className="mb-6">
+          <div className="mb-4 flex gap-1 sm:gap-2">
             {steps.map((step) => (
-              <button
+              <div
                 key={step.id}
-                onClick={() => setCurrentStep(step.id)}
-                className={`flex-1 px-2 py-2 text-center rounded-lg transition-colors mx-1 ${
-                  currentStep === step.id
-                    ? 'bg-primary text-primary-foreground'
-                    : currentStep > step.id
-                    ? 'bg-success text-success-foreground'
-                    : 'bg-muted text-muted-foreground'
+                className={`h-1.5 flex-1 rounded-full ${
+                  currentStep >= step.id ? 'bg-primary' : 'bg-muted'
                 }`}
-              >
-                <span className="text-xs font-bold">{step.id}</span>
-              </button>
+              />
             ))}
           </div>
           <div className="text-center">
-            <h2 className="text-xl font-bold text-foreground">
+            <h2 className="text-lg font-bold text-foreground md:text-xl">
               {steps[currentStep - 1].title}
             </h2>
-            <p className="text-sm text-muted-foreground">
-              {steps[currentStep - 1].description}
-            </p>
+            <p className="text-sm text-muted-foreground">{steps[currentStep - 1].description}</p>
           </div>
         </div>
 
-        {/* Form Content */}
-        <div className="bg-card border border-border rounded-xl shadow-lg p-8 mb-6">
-          {/* Step 1: Personal Data */}
+        <div className="mb-6 rounded-xl border border-border bg-card p-5 shadow-sm md:p-8">
+          {rejectionNote ? (
+            <Alert
+              variant="warning"
+              title="Verificação recusada"
+              description={rejectionNote}
+              className="mb-4"
+            />
+          ) : null}
+          {error ? (
+            <Alert variant="destructive" title="Atenção" description={error} className="mb-4" />
+          ) : null}
+
           {currentStep === 1 && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Primeiro Nome
-                  </label>
-                  <Input
-                    placeholder="João"
-                    value={formData.firstName}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        firstName: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
-                    Sobrenome
-                  </label>
-                  <Input
-                    placeholder="Silva"
-                    value={formData.lastName}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        lastName: e.target.value,
-                      })
-                    }
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Telefone
-                </label>
-                <Input
-                  placeholder="(11) 99999-9999"
-                  value={formData.phone}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      phone: e.target.value,
-                    })
-                  }
-                />
-              </div>
+              <Input
+                label="Nome completo"
+                placeholder="João Silva"
+                value={formData.fullName}
+                onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+              />
+              <Input
+                label="Telefone / WhatsApp"
+                placeholder="(11) 99999-9999"
+                value={formData.phone}
+                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+              />
             </div>
           )}
 
-          {/* Step 2: Professional Data */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Anos de Experiência
-                </label>
-                <Input
-                  type="number"
-                  placeholder="5"
-                  value={formData.yearsExperience}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      yearsExperience: e.target.value,
-                    })
-                  }
+              <Alert
+                variant="info"
+                description="O CRECI é obrigatório para atuar como corretor na Imovix. Validamos apenas o formato (sem consulta ao conselho no modo demo)."
+              />
+              <div className="grid gap-4 sm:grid-cols-3">
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Número do CRECI"
+                    placeholder="123456-F"
+                    value={formData.creci}
+                    onChange={(e) => setFormData({ ...formData, creci: e.target.value })}
+                  />
+                </div>
+                <Select
+                  label="UF"
+                  value={formData.creciUf}
+                  onChange={(e) => setFormData({ ...formData, creciUf: e.target.value })}
+                  options={BRAZIL_UFS.map((uf) => ({ value: uf, label: uf }))}
                 />
               </div>
-              <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Imóveis Vendidos
-                </label>
-                <Input
-                  type="number"
-                  placeholder="150"
-                  value={formData.properties}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      properties: e.target.value,
-                    })
-                  }
-                />
-              </div>
+              <p className="text-xs text-muted-foreground">
+                Formato: 4 a 8 dígitos, com F (pessoa física) ou J (jurídica) opcional.
+              </p>
             </div>
           )}
 
-          {/* Step 3: CRECI */}
           {currentStep === 3 && (
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Tipo de Documento
-                </label>
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      id="creci"
-                      name="documentType"
-                      value="creci"
-                      checked={formData.documentType === 'creci'}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          documentType: e.target.value,
-                        })
-                      }
-                      className="w-4 h-4"
-                    />
-                    <label htmlFor="creci" className="text-sm text-foreground cursor-pointer">
-                      CRECI
+                <p className="mb-2 text-sm font-medium text-foreground">Tipo de documento</p>
+                <div className="flex flex-wrap gap-3">
+                  {(['rg', 'cnh'] as IdDocumentType[]).map((type) => (
+                    <label
+                      key={type}
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-4 py-3 text-sm ${
+                        formData.idDocumentType === type
+                          ? 'border-primary bg-primary/5 text-foreground'
+                          : 'border-border text-muted-foreground'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="idDocumentType"
+                        value={type}
+                        checked={formData.idDocumentType === type}
+                        onChange={() => setFormData({ ...formData, idDocumentType: type })}
+                        className="h-4 w-4"
+                      />
+                      {idDocumentTypeLabels[type]}
                     </label>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="radio"
-                      id="creci-f"
-                      name="documentType"
-                      value="creci-f"
-                      checked={formData.documentType === 'creci-f'}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          documentType: e.target.value,
-                        })
-                      }
-                      className="w-4 h-4"
-                    />
-                    <label htmlFor="creci-f" className="text-sm text-foreground cursor-pointer">
-                      CRECI (Pessoa Física)
-                    </label>
-                  </div>
+                  ))}
                 </div>
               </div>
+
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
-                  Número do CRECI
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Frente do documento <span className="text-destructive">*</span>
                 </label>
                 <Input
-                  placeholder="123456"
-                  value={formData.createdNumber}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      createdNumber: e.target.value,
-                    })
-                  }
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => void handleFrontUpload(e.target.files?.[0])}
                 />
+                {formData.documentFrontDataUrl ? (
+                  <div className="mt-3 overflow-hidden rounded-lg border border-border">
+                    <img
+                      src={formData.documentFrontDataUrl}
+                      alt="Frente do documento"
+                      className="max-h-48 w-full object-contain bg-muted"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                    <p className="truncate px-3 py-2 text-xs text-muted-foreground">
+                      {formData.documentFrontFileName}
+                    </p>
+                  </div>
+                ) : null}
               </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-foreground">
+                  Verso do documento <span className="text-muted-foreground">(opcional)</span>
+                </label>
+                <Input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => void handleBackUpload(e.target.files?.[0])}
+                />
+                {formData.documentBackDataUrl ? (
+                  <div className="mt-3 overflow-hidden rounded-lg border border-border">
+                    <img
+                      src={formData.documentBackDataUrl}
+                      alt="Verso do documento"
+                      className="max-h-48 w-full object-contain bg-muted"
+                      onError={(e) => {
+                        e.currentTarget.style.display = 'none'
+                      }}
+                    />
+                    <p className="truncate px-3 py-2 text-xs text-muted-foreground">
+                      {formData.documentBackFileName}
+                    </p>
+                  </div>
+                ) : null}
+              </div>
+
+              <p className="text-xs text-muted-foreground">
+                As imagens são enviadas de forma segura para o armazenamento da plataforma. Máx.{' '}
+                {Math.round(MAX_DOCUMENT_BYTES / 1_000_000)} MB por arquivo.
+              </p>
             </div>
           )}
 
-          {/* Step 4: Region */}
           {currentStep === 4 && (
             <div className="space-y-4">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Selecione os Estados
-              </label>
-              <div className="space-y-2">
-                {[
-                  'São Paulo',
-                  'Rio de Janeiro',
-                  'Minas Gerais',
-                  'Bahia',
-                  'Outros',
-                ].map((state) => (
-                  <div key={state} className="flex items-center gap-2">
-                    <Checkbox
-                      id={state}
-                      checked={formData.states.includes(state)}
-                      onCheckedChange={() =>
-                        setFormData({
-                          ...formData,
-                          states: toggleArrayItem(formData.states, state),
-                        })
-                      }
-                    />
-                    <label htmlFor={state} className="text-sm text-foreground cursor-pointer">
-                      {state}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 5: Specialties */}
-          {currentStep === 5 && (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Especialidades
-              </label>
-              <div className="space-y-2">
-                {[
-                  'Residencial',
-                  'Comercial',
-                  'Terrenos',
-                  'Aluguel',
-                  'Industriais',
-                ].map((specialty) => (
-                  <div key={specialty} className="flex items-center gap-2">
-                    <Checkbox
-                      id={specialty}
-                      checked={formData.specialties.includes(specialty)}
-                      onCheckedChange={() =>
-                        setFormData({
-                          ...formData,
-                          specialties: toggleArrayItem(
-                            formData.specialties,
-                            specialty
-                          ),
-                        })
-                      }
-                    />
-                    <label
-                      htmlFor={specialty}
-                      className="text-sm text-foreground cursor-pointer"
-                    >
-                      {specialty}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 6: Objectives */}
-          {currentStep === 6 && (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Seus Objetivos
-              </label>
-              <div className="space-y-2">
-                {[
-                  'Aumentar Vendas',
-                  'Gerenciar Equipe',
-                  'Análise de Dados',
-                  'Automatizar Processos',
-                ].map((objective) => (
-                  <div key={objective} className="flex items-center gap-2">
-                    <Checkbox
-                      id={objective}
-                      checked={formData.objectives.includes(objective)}
-                      onCheckedChange={() =>
-                        setFormData({
-                          ...formData,
-                          objectives: toggleArrayItem(
-                            formData.objectives,
-                            objective
-                          ),
-                        })
-                      }
-                    />
-                    <label
-                      htmlFor={objective}
-                      className="text-sm text-foreground cursor-pointer"
-                    >
-                      {objective}
-                    </label>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 7: Plan */}
-          {currentStep === 7 && (
-            <div className="space-y-4">
-              <label className="block text-sm font-medium text-foreground mb-2">
-                Escolha seu Plano
-              </label>
-              <div className="space-y-3">
-                {[
-                  { id: 'starter', name: 'Essencial', price: 'R$ 69,90/mês' },
-                  { id: 'professional', name: 'Profissional', price: 'R$ 149,90/mês' },
-                  { id: 'premium', name: 'Premium', price: 'R$ 299,90/mês' },
-                  { id: 'enterprise', name: 'Empresarial', price: 'Sob consulta' },
-                ].map((plan) => (
-                  <label
-                    key={plan.id}
-                    className="flex items-center gap-3 p-4 border border-border rounded-lg hover:bg-muted transition-colors cursor-pointer"
-                  >
-                    <input
-                      type="radio"
-                      name="plan"
-                      value={plan.id}
-                      checked={formData.plan === plan.id}
-                      onChange={(e) =>
-                        setFormData({
-                          ...formData,
-                          plan: e.target.value,
-                        })
-                      }
-                      className="w-4 h-4"
-                    />
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-foreground">
-                        {plan.name}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {plan.price}
-                      </p>
-                    </div>
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Step 8: Confirmation */}
-          {currentStep === 8 && (
-            <div className="text-center py-8">
-              <div className="w-16 h-16 rounded-full bg-success/20 flex items-center justify-center mx-auto mb-4">
-                <span className="text-3xl font-bold text-success">✔</span>
-              </div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">
-                Tudo Pronto!
-              </h2>
-              <p className="text-muted-foreground mb-6">
-                Sua conta foi configurada com sucesso. Agora você pode acessar
-                o painel e começar a usar a plataforma.
-              </p>
               <Alert
-                variant="success"
-                title="Bem-vindo!"
-                description="Sua jornada com ImóvelHub está apenas começando"
+                variant="warning"
+                title="Revise com cuidado"
+                description="Ao enviar, sua conta ficará aguardando aprovação. Você não terá acesso completo ao painel até o admin aprovar."
               />
+              <dl className="space-y-3 rounded-lg border border-border bg-muted/30 p-4 text-sm">
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt className="text-muted-foreground">Nome</dt>
+                  <dd className="max-w-full break-words font-medium text-foreground">
+                    {formData.fullName}
+                  </dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt className="text-muted-foreground">Telefone</dt>
+                  <dd className="font-medium text-foreground">{formData.phone}</dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt className="text-muted-foreground">CRECI</dt>
+                  <dd className="font-medium text-foreground">
+                    {formData.creciUf}-{formData.creci}
+                  </dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt className="text-muted-foreground">Documento</dt>
+                  <dd>
+                    <Badge variant="secondary">
+                      {idDocumentTypeLabels[formData.idDocumentType]}
+                    </Badge>
+                  </dd>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <dt className="text-muted-foreground">Arquivos</dt>
+                  <dd className="max-w-[60%] truncate text-right text-foreground">
+                    {formData.documentFrontFileName}
+                    {formData.documentBackFileName
+                      ? ` · ${formData.documentBackFileName}`
+                      : ''}
+                  </dd>
+                </div>
+              </dl>
+              {formData.documentFrontDataUrl ? (
+                <img
+                  src={formData.documentFrontDataUrl}
+                  alt="Prévia do documento"
+                  className="max-h-40 w-full rounded-lg border border-border object-contain bg-muted"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none'
+                  }}
+                />
+              ) : null}
             </div>
           )}
         </div>
 
-        {/* Navigation Buttons */}
-        <div className="flex gap-4 justify-between">
+        <div className="flex flex-wrap justify-between gap-3">
           <Button
             variant="outline"
             onClick={handlePrevious}
@@ -468,28 +458,19 @@ export default function OnboardingPage() {
           </Button>
 
           {currentStep < steps.length ? (
-            <Button
-              variant="primary"
-              onClick={handleNext}
-              disabled={loading}
-            >
-              {loading ? 'Próximo...' : 'Próximo'}
+            <Button variant="primary" onClick={handleNext} disabled={loading}>
+              Próximo
             </Button>
           ) : (
-            <Button
-              variant="primary"
-              onClick={handleComplete}
-              disabled={loading}
-            >
-              {loading ? 'Finalizando...' : 'Ir para o painel'}
+            <Button variant="primary" onClick={() => void handleSubmit()} disabled={loading}>
+              {loading ? 'Enviando…' : 'Enviar para aprovação'}
             </Button>
           )}
         </div>
 
-        {/* Step Counter */}
-        <div className="text-center mt-4 text-sm text-muted-foreground">
+        <p className="mt-4 text-center text-sm text-muted-foreground">
           Passo {currentStep} de {steps.length}
-        </div>
+        </p>
       </div>
     </div>
   )

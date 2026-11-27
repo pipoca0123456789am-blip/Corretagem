@@ -41,7 +41,7 @@ export default function ProfessionalCheckoutPage() {
           paymentMethod: method === 'pix' ? 'Pix' : method === 'card' ? 'Cartão' : 'Boleto',
           paymentStatus: 'confirmado',
           status: 'em_producao',
-          producer: 'Equipe Criativa ImóvelHub',
+          producer: 'Equipe Criativa Imovix',
           timeline: [
             ...updated.timeline,
             {

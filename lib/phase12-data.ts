@@ -177,7 +177,7 @@ export const visualModels: VisualModel[] = [
 
 export const benefitsList = [
   'Página exclusiva vinculada à sua marca',
-  'Design premium alinhado ao Design System ImóvelHub',
+  'Design premium alinhado ao Design System Imovix',
   'Formulários de lead e WhatsApp direcionados a você',
   'SEO básico e slug personalizado',
   'Galeria, vídeo e depoimentos',

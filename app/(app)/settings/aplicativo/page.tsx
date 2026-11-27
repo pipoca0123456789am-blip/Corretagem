@@ -83,7 +83,7 @@ export default function AppSettingsPage() {
       />
       <div className="mx-auto max-w-2xl space-y-6 p-4 pb-28 md:p-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground md:text-3xl">Aplicativo ImóvelHub</h1>
+          <h1 className="text-2xl font-bold text-foreground md:text-3xl">Aplicativo Imovix</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Instalação exclusiva para corretores e assistentes autorizados. Mesma conta e dados do painel web.
           </p>

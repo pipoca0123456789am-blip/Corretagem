@@ -7,18 +7,22 @@ import { Input } from '@/components/design-system/forms/input'
 import { Textarea } from '@/components/design-system/forms/textarea'
 import { Alert } from '@/components/design-system/feedback/alert'
 import { Badge } from '@/components/design-system/feedback/badge'
+import { GuidedTour } from '@/components/onboarding/guided-tour'
+import { getAppSession, getUserEmail } from '@/lib/auth'
+import { reopenTour } from '@/lib/realtor-tour-data'
 
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [replayTour, setReplayTour] = useState(false)
   const [formData, setFormData] = useState({
     firstName: 'Corretor',
     lastName: 'Demonstração',
     email: 'corretor@plataforma.com.br',
     phone: '(11) 90000-0001',
-    bio: 'Conta seed de desenvolvimento do ImóvelHub',
+    bio: 'Conta seed de desenvolvimento do Imovix',
     creci: '000001',
-    company: 'ImóvelHub Demo',
+    company: 'Imovix Demo',
   })
 
   const handleSave = () => {
@@ -270,17 +274,30 @@ export default function ProfilePage() {
 
           <div className="bg-card border border-border rounded-lg p-6">
             <h3 className="font-semibold text-foreground mb-2">
-              Gerenciar Sessões
+              Tour do painel
             </h3>
             <p className="text-sm text-muted-foreground mb-4">
-              Veja e controle seus dispositivos conectados
+              Veja de novo o passo a passo de como a Imovix funciona
             </p>
-            <Button variant="secondary" size="sm">
-              Gerenciar Sessões
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                const session = getAppSession()
+                const email = session?.email || getUserEmail()
+                if (!email) return
+                reopenTour(email, session?.userId || '')
+                setReplayTour(true)
+              }}
+            >
+              Reabrir tour
             </Button>
           </div>
         </div>
       </div>
+      {replayTour ? (
+        <GuidedTour forceOpen onClosed={() => setReplayTour(false)} />
+      ) : null}
     </div>
   )
 }

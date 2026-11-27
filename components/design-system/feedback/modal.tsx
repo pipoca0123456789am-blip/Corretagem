@@ -41,45 +41,45 @@ export const Modal: React.FC<ModalProps> = ({
       />
 
       {/* Modal */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
         <div
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'bg-card rounded-lg border border-border shadow-lg w-full animate-in fade-in duration-200',
+            'flex max-h-[100dvh] w-full min-w-0 flex-col overflow-hidden rounded-t-lg border border-border bg-card shadow-lg animate-in fade-in duration-200 sm:max-h-[90vh] sm:rounded-lg',
             sizes[size],
             className
           )}
         >
           {/* Header */}
-          <div className="flex items-start justify-between p-6 border-b border-border">
-            <div className="flex-1">
+          <div className="flex shrink-0 items-start justify-between border-b border-border p-4 sm:p-6">
+            <div className="min-w-0 flex-1">
               {title && (
-                <h2 className="text-xl font-semibold text-foreground">
+                <h2 className="break-words text-lg font-semibold text-foreground sm:text-xl">
                   {title}
                 </h2>
               )}
               {description && (
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="mt-1 break-words text-sm text-muted-foreground">
                   {description}
                 </p>
               )}
             </div>
             <button
               onClick={onClose}
-              className="flex-shrink-0 ml-4 p-1 hover:bg-muted rounded-md transition-colors"
+              className="ml-4 shrink-0 rounded-md p-1 transition-colors hover:bg-muted"
             >
-              <X className="w-5 h-5 text-foreground" />
+              <X className="h-5 w-5 text-foreground" />
             </button>
           </div>
 
           {/* Content */}
-          <div className="px-6 py-4">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6">
             {children}
           </div>
 
           {/* Footer */}
           {footer && (
-            <div className="px-6 py-4 border-t border-border flex items-center justify-end gap-3">
+            <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border px-4 py-4 sm:px-6">
               {footer}
             </div>
           )}

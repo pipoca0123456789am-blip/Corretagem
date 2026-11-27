@@ -130,7 +130,7 @@ export function PublicSiteFooter({ profile }: { profile: PublicRealtorProfile })
             {profile.social.youtube && <Video className="h-4 w-4" aria-label="YouTube" />}
           </div>
           <p className="mt-6 text-xs text-muted-foreground">
-            Página pública potencializada por ImóvelHub · Leads vinculados a {profile.firstName}
+            Página pública potencializada por Imovix · Leads vinculados a {profile.firstName}
           </p>
         </div>
       </div>
@@ -309,9 +309,13 @@ export function ScheduleForm({ profile }: { profile: PublicRealtorProfile }) {
           { value: 'call', label: 'Videochamada' },
         ]}
       />
-      <div className="grid grid-cols-2 gap-3">
-        <Input label="Data" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
-        <Input label="Horário" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="min-w-0">
+          <Input label="Data" type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} required />
+        </div>
+        <div className="min-w-0">
+          <Input label="Horário" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+        </div>
       </div>
       <Button type="submit" variant="secondary" className="w-full" leftIcon={<Phone className="h-4 w-4" />}>
         Solicitar agendamento

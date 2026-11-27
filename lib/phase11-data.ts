@@ -194,23 +194,124 @@ export const demoClient = {
 }
 
 export function getClientVisits(_realtorId: number): ClientVisit[] {
-  return []
+  return [
+    {
+      id: 'cv-1',
+      propertyId: 'demo-apt-vila-mariana',
+      propertyTitle: 'Apartamento 3 dorms com varanda',
+      date: '2026-11-28',
+      time: '10:30',
+      status: 'confirmada',
+    },
+    {
+      id: 'cv-2',
+      propertyId: 'demo-casa-morumbi',
+      propertyTitle: 'Casa com jardim e churrasqueira',
+      date: '2026-11-29',
+      time: '14:00',
+      status: 'agendada',
+    },
+  ]
 }
 
 export function getClientProposals(_realtorId: number): ClientProposal[] {
-  return []
+  return [
+    {
+      id: 'cp-1',
+      propertyId: 'demo-apt-pinheiros',
+      propertyTitle: 'Apartamento 2 dorms em Pinheiros',
+      value: 950000,
+      status: 'em_analise',
+      createdAt: '2026-11-20',
+      message: 'Proposta com entrada de R$ 120.000 e financiamento do saldo.',
+    },
+  ]
 }
 
 export function getClientDocuments(): ClientDocument[] {
-  return []
+  return [
+    {
+      id: 'cd-1',
+      name: 'RG / CNH',
+      category: 'Identidade',
+      status: 'aprovado',
+      updatedAt: '2026-11-18',
+    },
+    {
+      id: 'cd-2',
+      name: 'Comprovante de renda',
+      category: 'Financeiro',
+      status: 'em_analise',
+      updatedAt: '2026-11-22',
+    },
+    {
+      id: 'cd-3',
+      name: 'Pré-aprovação bancária',
+      category: 'Financiamento',
+      status: 'pendente',
+      updatedAt: '2026-11-24',
+    },
+  ]
 }
 
-export function getClientMessages(_realtorName: string): ClientMessage[] {
-  return []
+export function getClientMessages(realtorName: string): ClientMessage[] {
+  const name = realtorName || 'seu corretor'
+  return [
+    {
+      id: 'cm-1',
+      from: 'corretor',
+      text: `Olá! Separei 3 opções em Vila Mariana e Pinheiros alinhadas ao seu orçamento. Qualquer dúvida, me chame.`,
+      at: 'Hoje 09:12',
+      read: false,
+    },
+    {
+      id: 'cm-2',
+      from: 'cliente',
+      text: 'Obrigado! Quero visitar o apartamento da Vila Mariana no sábado.',
+      at: 'Hoje 09:40',
+      read: true,
+    },
+    {
+      id: 'cm-3',
+      from: 'corretor',
+      text: `${name} confirmou a visita para sábado às 10:30. Vou te enviar a ficha completa.`,
+      at: 'Hoje 10:05',
+      read: false,
+    },
+  ]
 }
 
-export function getClientHistory(_realtorName: string): ClientHistoryItem[] {
-  return []
+export function getClientHistory(realtorName: string): ClientHistoryItem[] {
+  return [
+    {
+      id: 'ch-1',
+      label: 'Visita confirmada',
+      detail: 'Apartamento 3 dorms · Vila Mariana',
+      at: 'Hoje',
+      type: 'visita',
+    },
+    {
+      id: 'ch-2',
+      label: 'Proposta enviada',
+      detail: 'Pinheiros · R$ 950.000',
+      at: 'Há 6 dias',
+      type: 'proposta',
+    },
+    {
+      id: 'ch-3',
+      label: 'Mensagem de ' + (realtorName || 'corretor'),
+      detail: 'Novas recomendações na carteira',
+      at: 'Hoje',
+      type: 'mensagem',
+    },
+    {
+      id: 'ch-4',
+      label: 'Favorito adicionado',
+      detail: 'Cobertura duplex nos Jardins',
+      at: 'Ontem',
+      type: 'favorito',
+    },
+  ]
 }
 
 export function matchProperties(

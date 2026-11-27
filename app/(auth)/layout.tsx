@@ -1,6 +1,6 @@
 export const metadata = {
-  title: 'ImóvelHub - Autenticação',
-  description: 'Entre na sua conta ImóvelHub',
+  title: 'Imovix - Autenticação',
+  description: 'Entre na sua conta Imovix',
 }
 
 export default function AuthLayout({
@@ -9,14 +9,14 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 relative overflow-hidden">
+    <div className="relative flex min-h-screen min-w-0 flex-col items-center justify-center overflow-x-hidden bg-background p-4">
       {/* Decorative Elements */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute right-0 top-0 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
+        <div className="absolute bottom-0 left-0 h-96 w-96 rounded-full bg-accent/5 blur-3xl" />
       </div>
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full min-w-0 max-w-md">
         {children}
       </div>
     </div>

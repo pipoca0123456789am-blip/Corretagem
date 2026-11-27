@@ -20,7 +20,7 @@ export default function ProfessionalExamplesPage() {
       <div className="space-y-6 p-4 md:p-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Exemplos de páginas</h1>
-          <p className="text-sm text-muted-foreground">Referências reais da vitrine pública ImóvelHub</p>
+          <p className="text-sm text-muted-foreground">Referências reais da vitrine pública Imovix</p>
         </div>
         <Phase12State state={state} onRetry={reload}>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

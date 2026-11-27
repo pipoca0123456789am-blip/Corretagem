@@ -71,7 +71,7 @@ export default function RealtorReportsPage() {
             </p>
           </div>
           <ExportPrintBar
-            title="Relatório do corretor — ImóvelHub"
+            title="Relatório do corretor — Imovix"
             onExported={(msg) => setSuccess(msg)}
           />
         </div>

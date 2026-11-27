@@ -92,6 +92,15 @@ describe('seed guard', () => {
     delete process.env.VERCEL_ENV
     expect(isDevSeedEnabled()).toBe(true)
   })
+
+  it('DEMO_MODE sempre permite seed mesmo com ENABLE_DEV_SEED=false', () => {
+    process.env.VERCEL_ENV = 'production'
+    process.env.IMOVELHUB_DEMO_MODE = 'true'
+    process.env.ENABLE_DEV_SEED = 'false'
+    expect(isDevSeedEnabled()).toBe(true)
+    expect(() => assertDevSeedAllowed()).not.toThrow()
+    delete process.env.IMOVELHUB_DEMO_MODE
+  })
 })
 
 describe('email fail-closed produção', () => {

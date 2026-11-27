@@ -1,19 +1,45 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Link from 'next/link'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { Button } from '@/components/design-system/buttons/button'
 import { Input } from '@/components/design-system/forms/input'
 import { Badge } from '@/components/design-system/feedback/badge'
 import { realtorsList } from '@/lib/mock-data'
-import { Search, ChevronDown } from 'lucide-react'
+import { labelPt, planNameLabels } from '@/lib/labels-pt'
+import { getPlan, getRealtorSubscription, normalizePlanId, type PlanId } from '@/lib/phase14-data'
+import { countPendingVerifications } from '@/lib/realtor-verification-data'
+import { Search } from 'lucide-react'
+
+function resolveRealtorPlanId(realtorId: number, fallbackPlan: string): PlanId {
+  const sub = getRealtorSubscription(realtorId)
+  if (sub?.planId) return normalizePlanId(sub.planId)
+  return normalizePlanId(fallbackPlan)
+}
+
+function planBadgeLabel(planId: PlanId) {
+  const plan = getPlan(planId)
+  if (planId === 'essencial') return 'Essencial (Starter)'
+  return plan?.name?.replace(/^Plano\s+/i, '') || labelPt(planNameLabels, planId)
+}
 
 export default function RealtorsPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [sortBy, setSortBy] = useState<'name' | 'sales' | 'rating'>('name')
   const [filterStatus, setFilterStatus] = useState<'all' | 'active' | 'inactive'>('all')
   const [selectedRealtor, setSelectedRealtor] = useState<(typeof realtorsList)[0] | null>(null)
+  const [pendingVerifications, setPendingVerifications] = useState(0)
+  const [planByRealtor, setPlanByRealtor] = useState<Record<number, PlanId>>({})
+
+  useEffect(() => {
+    void countPendingVerifications().then(setPendingVerifications)
+    const map: Record<number, PlanId> = {}
+    for (const realtor of realtorsList) {
+      map[realtor.id] = resolveRealtorPlanId(realtor.id, realtor.plan)
+    }
+    setPlanByRealtor(map)
+  }, [])
 
   const breadcrumbItems = [
     { label: 'Admin', href: '/paineladmin' },
@@ -45,10 +71,23 @@ export default function RealtorsPage() {
         {/* Header */}
         <div className="mb-8">
           <Breadcrumbs items={breadcrumbItems} />
-          <h1 className="text-2xl font-bold text-foreground md:text-3xl mt-4">Corretores da plataforma</h1>
-          <p className="text-muted-foreground mt-2">
-            Gestão global de contas — abra a ficha para ver página profissional, IA, assinatura e imóveis de cada corretor.
-          </p>
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+            <div className="min-w-0">
+              <h1 className="text-2xl font-bold text-foreground md:text-3xl">
+                Corretores da plataforma
+              </h1>
+              <p className="mt-2 text-muted-foreground">
+                Gestão global de contas — abra a ficha para ver página profissional, IA, assinatura e
+                imóveis de cada corretor.
+              </p>
+            </div>
+            <Link href="/admin/verifications">
+              <Button variant="outline" size="sm">
+                Verificações CRECI
+                {pendingVerifications > 0 ? ` (${pendingVerifications})` : ''}
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Filters */}
@@ -107,7 +146,15 @@ export default function RealtorsPage() {
                     <td className="px-6 py-4 text-sm text-muted-foreground">{realtor.email}</td>
                     <td className="px-6 py-4 text-sm text-foreground">{realtor.region}</td>
                     <td className="px-6 py-4 text-sm">
-                      <Badge variant={realtor.plan === 'professional' ? 'primary' : 'secondary'}>{realtor.plan === 'professional' ? 'Profissional' : 'Inicial'}</Badge>
+                      <Badge
+                        variant={
+                          (planByRealtor[realtor.id] || normalizePlanId(realtor.plan)) === 'essencial'
+                            ? 'secondary'
+                            : 'primary'
+                        }
+                      >
+                        {planBadgeLabel(planByRealtor[realtor.id] || normalizePlanId(realtor.plan))}
+                      </Badge>
                     </td>
                     <td className="px-6 py-4 text-sm text-foreground">{realtor.salesThisMonth}</td>
                     <td className="px-6 py-4 text-sm">
@@ -159,7 +206,18 @@ export default function RealtorsPage() {
                     <p className="text-muted-foreground">{selectedRealtor.email}</p>
                     <div className="flex gap-2 mt-2">
                       <Badge variant={selectedRealtor.status === 'active' ? 'success' : 'secondary'}>{selectedRealtor.status === 'active' ? 'Ativo' : 'Inativo'}</Badge>
-                      <Badge variant={selectedRealtor.plan === 'professional' ? 'primary' : 'secondary'}>{selectedRealtor.plan === 'professional' ? 'Profissional' : 'Inicial'}</Badge>
+                      <Badge
+                        variant={
+                          (planByRealtor[selectedRealtor.id] || normalizePlanId(selectedRealtor.plan)) ===
+                          'essencial'
+                            ? 'secondary'
+                            : 'primary'
+                        }
+                      >
+                        {planBadgeLabel(
+                          planByRealtor[selectedRealtor.id] || normalizePlanId(selectedRealtor.plan)
+                        )}
+                      </Badge>
                     </div>
                   </div>
                 </div>

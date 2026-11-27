@@ -1,6 +1,6 @@
 'use client'
 
-import { Suspense, useEffect, useState } from 'react'
+import { Suspense, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { Button } from '@/components/design-system/buttons/button'
@@ -8,7 +8,6 @@ import { Input } from '@/components/design-system/forms/input'
 import { Checkbox } from '@/components/design-system/forms/checkbox'
 import { Alert } from '@/components/design-system/feedback/alert'
 import { Eye, EyeOff } from 'lucide-react'
-import { isDevSeedUiEnabled } from '@/lib/auth-public'
 
 function LoginForm() {
   const params = useSearchParams()
@@ -19,11 +18,6 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [hintAdmin, setHintAdmin] = useState(false)
-  const showSeed = isDevSeedUiEnabled()
-
-  useEffect(() => {
-    if (showSeed) setEmail('corretor@plataforma.com.br')
-  }, [showSeed])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -41,11 +35,21 @@ function LoginForm() {
           next: params.get('next') || undefined,
         }),
       })
-      const data = (await res.json()) as {
+      let data: {
         ok?: boolean
         error?: string
         hintAdmin?: boolean
         redirectTo?: string
+      } = {}
+      try {
+        data = (await res.json()) as typeof data
+      } catch {
+        setError(
+          res.status >= 500
+            ? 'Servidor indisponível no momento. Tente de novo em instantes.'
+            : 'Resposta inválida do servidor. Tente novamente.'
+        )
+        return
       }
       if (!res.ok || !data.ok) {
         setError(data.error || 'Não foi possível entrar')
@@ -65,12 +69,12 @@ function LoginForm() {
   return (
     <div className="w-full">
       <div className="mb-8 flex justify-center">
-        <img src="/logo.png" alt="ImóvelHub" className="h-16 w-16 rounded-lg shadow-lg" />
+        <img src="/logo.png" alt="Imovix" className="h-16 w-auto rounded-xl shadow-lg" />
       </div>
 
-      <div className="rounded-xl border border-border bg-card p-8 shadow-lg">
-        <h1 className="mb-2 text-center text-2xl font-bold text-foreground">Acesso à plataforma</h1>
-        <p className="mb-8 text-center text-muted-foreground">
+      <div className="min-w-0 rounded-xl border border-border bg-card p-4 shadow-lg sm:p-8">
+        <h1 className="mb-2 break-words text-center text-2xl font-bold text-foreground">Acesso à plataforma</h1>
+        <p className="mb-8 break-words text-center text-muted-foreground">
           Entre na sua conta de corretor para gerenciar imóveis, clientes e negociações
         </p>
 
@@ -144,23 +148,6 @@ function LoginForm() {
             </Link>
           </div>
         </form>
-
-        {showSeed ? (
-          <div className="mt-8 rounded-lg border border-info bg-info/10 p-4">
-            <p className="mb-2 text-xs font-medium text-info">Demonstração (somente desenvolvimento)</p>
-            <ul className="space-y-1 text-xs text-muted-foreground">
-              <li>
-                Corretor: <span className="text-foreground">corretor@plataforma.com.br</span> / Corretor@123456
-              </li>
-              <li>
-                Admin: use{' '}
-                <Link href="/admin/login" className="text-primary underline">
-                  /admin/login
-                </Link>
-              </li>
-            </ul>
-          </div>
-        ) : null}
       </div>
     </div>
   )

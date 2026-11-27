@@ -52,10 +52,16 @@ export function getEncryptionKeyMaterial(): Uint8Array {
 }
 
 /**
- * Seeds: hard-refuse em produção (mesmo se ENABLE_DEV_SEED=true).
+ * Seeds: hard-refuse em produção (mesmo se ENABLE_DEV_SEED=true),
+ * exceto DEMO_MODE — seed efêmero em memória é obrigatório para o demo público.
  * Dev: ativo salvo ENABLE_DEV_SEED=false.
  */
 export function isDevSeedEnabled(): boolean {
+  // Demo público (Vercel): sempre seed admin/corretor/cliente — ENABLE_DEV_SEED=false
+  // NÃO pode bloquear (foi o que quebrou /cliente login em imovix.store).
+  if (isDemoMode()) {
+    return true
+  }
   if (isProductionRuntime()) {
     if (process.env.ENABLE_DEV_SEED === 'true') {
       console.error(

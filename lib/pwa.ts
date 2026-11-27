@@ -225,7 +225,7 @@ export function injectRealtorManifest() {
   if (!theme) {
     theme = document.createElement('meta')
     theme.name = 'theme-color'
-    theme.content = '#0f766e'
+    theme.content = '#0B1B32'
     theme.setAttribute('data-imovelhub-theme', '1')
     document.head.appendChild(theme)
   }

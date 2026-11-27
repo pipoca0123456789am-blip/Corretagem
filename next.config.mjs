@@ -20,10 +20,11 @@ const nextConfig = {
             value: [
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+              // Fonts via next/font (self-hosted under /_next/static) — no Google Fonts CDN
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: blob: https://images.unsplash.com https://*.vercel.app",
               "font-src 'self' data:",
-              "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com",
+              "connect-src 'self' https://vitals.vercel-insights.com https://va.vercel-scripts.com ws: wss:",
               "frame-ancestors 'none'",
               "base-uri 'self'",
               "form-action 'self'",
@@ -62,6 +63,8 @@ const nextConfig = {
       // Admin PT → rotas internas existentes
       { source: '/admin/corretores', destination: '/admin/realtors', permanent: false },
       { source: '/admin/corretores/:id', destination: '/admin/realtors/:id', permanent: false },
+      { source: '/admin/verificacoes', destination: '/admin/verifications', permanent: false },
+      { source: '/admin/verificacoes/:id', destination: '/admin/verifications/:id', permanent: false },
       { source: '/admin/usuarios', destination: '/admin/users', permanent: false },
       { source: '/admin/imoveis', destination: '/admin/properties', permanent: false },
       { source: '/admin/assinaturas', destination: '/admin/subscriptions', permanent: false },

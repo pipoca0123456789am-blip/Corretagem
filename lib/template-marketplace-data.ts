@@ -302,7 +302,7 @@ export const defaultTemplates: PageTemplate[] = [
     features: sharedFeatures,
     customizationKeys: ['heroTitle', 'heroSubtitle', 'primaryColor', 'photo', 'cover', 'whatsapp'],
     themeTokens: {
-      primary: '#0f766e',
+      primary: '#3B82F6',
       accent: '#f59e0b',
       background: '#f8fafc',
       foreground: '#0f172a',
@@ -797,7 +797,7 @@ export function getCustomization(realtorId?: number | null): BrokerTemplateCusto
       cover: settings.coverImage,
       whatsapp: settings.whatsapp,
       creci: settings.creci,
-      primaryColor: '#0f766e',
+      primaryColor: '#3B82F6',
     },
     published: {},
     updatedAt: new Date().toISOString(),

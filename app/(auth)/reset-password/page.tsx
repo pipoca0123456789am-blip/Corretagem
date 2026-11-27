@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
   return (
     <div className="w-full">
       <div className="mb-8 flex justify-center">
-        <img src="/logo.png" alt="ImóvelHub" className="h-16 w-16 rounded-lg shadow-lg" />
+        <img src="/logo.png" alt="Imovix" className="h-16 w-auto rounded-xl shadow-lg" />
       </div>
       <Suspense fallback={<p className="text-center text-sm text-muted-foreground">Carregando…</p>}>
         <ResetPasswordForm />

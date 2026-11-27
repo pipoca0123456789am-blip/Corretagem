@@ -46,31 +46,31 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({
     <div
       onClick={onClick}
       className={cn(
-        'rounded-lg overflow-hidden border border-border bg-card transition-all duration-200',
-        onClick && 'cursor-pointer hover:shadow-lg hover:border-primary/50',
+        'min-w-0 overflow-hidden rounded-lg border border-border bg-card transition-all duration-200',
+        onClick && 'cursor-pointer hover:border-primary/50 hover:shadow-lg',
         className
       )}
     >
       {/* Image */}
       {image && (
-        <div className="relative h-48 bg-muted overflow-hidden">
+        <div className="relative h-48 overflow-hidden bg-muted">
           <img
             src={image}
             alt={title}
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover"
           />
-          <div className={cn('absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-semibold', config.className)}>
+          <div className={cn('absolute right-3 top-3 max-w-[calc(100%-1.5rem)] truncate rounded-full px-3 py-1 text-xs font-semibold', config.className)}>
             {config.label}
           </div>
         </div>
       )}
 
       {/* Content */}
-      <div className="p-4">
-        <h3 className="font-semibold text-foreground mb-1 line-clamp-1">
+      <div className="min-w-0 p-4">
+        <h3 className="mb-1 line-clamp-2 break-words font-semibold text-foreground">
           {title}
         </h3>
-        <p className="text-sm text-muted-foreground mb-3">
+        <p className="mb-3 line-clamp-2 break-words text-sm text-muted-foreground">
           {location}
         </p>
 

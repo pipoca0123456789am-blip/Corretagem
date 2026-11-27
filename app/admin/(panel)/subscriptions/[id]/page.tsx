@@ -17,12 +17,15 @@ import {
   useBillingLoad,
 } from '@/components/billing/shared'
 import {
+  PlanId,
   Subscription,
   SubscriptionStatus,
+  adminAssignRealtorPlan,
   formatCurrency,
   getPlan,
   loadPlans,
   loadSubscriptions,
+  normalizePlanId,
   subscriptionStatusLabels,
   upsertSubscription,
 } from '@/lib/phase14-data'
@@ -36,6 +39,7 @@ export default function AdminSubscriptionDetailPage() {
   const [sub, setSub] = useState<Subscription | null>(null)
   const [success, setSuccess] = useState('')
   const [confirm, setConfirm] = useState<'suspend' | 'cancel' | null>(null)
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId>('essencial')
 
   useEffect(() => {
     if (!isSuperAdmin()) {
@@ -43,12 +47,15 @@ export default function AdminSubscriptionDetailPage() {
       return
     }
     setAllowed(true)
-    setSub(loadSubscriptions().find((s) => s.id === id) || null)
+    const found = loadSubscriptions().find((s) => s.id === id) || null
+    setSub(found)
+    if (found) setSelectedPlanId(normalizePlanId(found.planId))
   }, [id, router, state])
 
   if (!allowed) return null
 
-  const plan = sub ? getPlan(sub.planId, loadPlans()) : null
+  const plans = loadPlans().filter((p) => p.active)
+  const plan = sub ? getPlan(sub.planId, plans) : null
 
   const applyStatus = (status: SubscriptionStatus, note: string) => {
     if (!sub) return
@@ -65,6 +72,16 @@ export default function AdminSubscriptionDetailPage() {
     setSub(next)
     setSuccess(note)
     setConfirm(null)
+  }
+
+  const assignPlan = () => {
+    if (!sub) return
+    const next = adminAssignRealtorPlan(sub.realtorId, selectedPlanId, {
+      realtorName: sub.realtorName,
+    })
+    setSub(next)
+    setSuccess(`Plano atribuído: ${getPlan(selectedPlanId, plans)?.name || selectedPlanId}.`)
+    reload()
   }
 
   return (
@@ -95,6 +112,11 @@ export default function AdminSubscriptionDetailPage() {
                   <p className="text-sm text-muted-foreground">
                     {plan.name} · {formatCurrency(plan.monthlyPrice)}/mês · {sub.id}
                   </p>
+                  {sub.adminAssigned ? (
+                    <Badge variant="info" className="mt-2">
+                      Plano atribuído pelo Super Admin
+                    </Badge>
+                  ) : null}
                 </div>
                 <Link href="/admin/subscriptions"><Button variant="outline">Voltar</Button></Link>
               </div>
@@ -102,6 +124,19 @@ export default function AdminSubscriptionDetailPage() {
               <div className="grid gap-4 lg:grid-cols-2">
                 <div className="space-y-3 rounded-xl border border-border bg-card p-5">
                   <h2 className="font-semibold text-foreground">Gestão</h2>
+                  <Select
+                    label="Plano do corretor"
+                    value={selectedPlanId}
+                    onChange={(e) => setSelectedPlanId(normalizePlanId(e.target.value))}
+                    options={plans.map((p) => ({
+                      value: p.id,
+                      label: p.id === 'essencial' ? `${p.name} (Starter)` : p.name,
+                    }))}
+                    hint="Atribuição manual para parceiros. Sem cobrança real."
+                  />
+                  <Button variant="outline" onClick={assignPlan}>
+                    Atribuir plano
+                  </Button>
                   <Select
                     label="Status"
                     value={sub.status}
@@ -114,7 +149,7 @@ export default function AdminSubscriptionDetailPage() {
                       setSuccess('Assinatura atualizada.')
                     }}
                   >
-                    Salvar
+                    Salvar status
                   </Button>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" onClick={() => setConfirm('suspend')}>Suspender</Button>

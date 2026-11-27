@@ -46,7 +46,7 @@ export function InstallGuideContent({ kind }: { kind: GuideKind }) {
         <li>Toque no botão de compartilhar.</li>
         <li>Role as opções.</li>
         <li>Toque em “Adicionar à Tela de Início”.</li>
-        <li>Confirme o nome “ImóvelHub”.</li>
+        <li>Confirme o nome “Imovix”.</li>
         <li>Toque em “Adicionar”.</li>
         <li>O ícone aparecerá na tela inicial.</li>
         <li>Abra o aplicativo pelo novo ícone.</li>
@@ -64,7 +64,7 @@ export function InstallGuideContent({ kind }: { kind: GuideKind }) {
         <li>Toque em “Instalar aplicativo” ou “Adicionar à tela inicial”.</li>
         <li>Confirme a instalação.</li>
         <li>Aguarde a criação do ícone.</li>
-        <li>Abra o ImóvelHub pela tela inicial do celular.</li>
+        <li>Abra o Imovix pela tela inicial do celular.</li>
         <li>Utilize normalmente com a mesma conta do corretor.</li>
       </ol>
     )
@@ -98,7 +98,7 @@ export function InstallGuideContent({ kind }: { kind: GuideKind }) {
         <li>Clique em “Instalar aplicativo”.</li>
         <li>Clique no botão “Instalar”.</li>
         <li>Confirme a instalação no aviso do navegador.</li>
-        <li>O ImóvelHub será aberto em uma janela própria.</li>
+        <li>O Imovix será aberto em uma janela própria.</li>
         <li>Um atalho poderá aparecer na área de trabalho ou no menu de aplicativos.</li>
         <li>Utilize o mesmo e-mail e senha do painel do corretor.</li>
       </ol>
@@ -206,7 +206,7 @@ export function InstallPromptHost({
       <Modal
         isOpen={open}
         onClose={closeSoft}
-        title="Leve o ImóvelHub com você"
+        title="Leve o Imovix com você"
         description="Instale o aplicativo exclusivo para corretores e acesse seus imóveis, clientes, leads e agenda com mais rapidez no computador ou celular."
         size="md"
         footer={

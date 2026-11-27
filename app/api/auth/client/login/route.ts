@@ -1,4 +1,4 @@
-﻿import { NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { authenticateUser, toPublicUser } from '@/lib/server/users'
 import { createSessionToken, setSessionCookie } from '@/lib/server/session'

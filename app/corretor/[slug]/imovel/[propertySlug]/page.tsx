@@ -301,18 +301,18 @@ export default function PublicPropertyPage() {
           <div className="space-y-8">
             {/* Title block */}
             <section>
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                  <p className="text-sm text-muted-foreground">{detail.code} · {detail.typeLabel}</p>
-                  <h1 className="mt-1 text-3xl font-bold text-foreground md:text-4xl">{property.title}</h1>
-                  <p className="mt-2 flex items-center gap-1.5 text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
-                    {property.address}
+              <div className="flex min-w-0 flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="break-words text-sm text-muted-foreground">{detail.code} · {detail.typeLabel}</p>
+                  <h1 className="mt-1 break-words text-2xl font-bold text-foreground sm:text-3xl md:text-4xl">{property.title}</h1>
+                  <p className="mt-2 flex min-w-0 flex-wrap items-start gap-1.5 break-words text-muted-foreground">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span className="min-w-0">{property.address}</span>
                   </p>
                 </div>
-                <div className="text-right">
+                <div className="shrink-0 text-left sm:text-right">
                   <p className="text-sm text-muted-foreground">Valor</p>
-                  <p className="text-3xl font-bold text-primary">
+                  <p className="break-words text-2xl font-bold text-primary sm:text-3xl">
                     {formatCurrency(property.price)}
                     {property.purpose === 'aluguel' ? <span className="text-base">/mês</span> : null}
                   </p>
@@ -540,25 +540,25 @@ export default function PublicPropertyPage() {
 
       {/* Mobile fixed conversion bar */}
       <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 px-2 pb-[env(safe-area-inset-bottom)] pt-2 backdrop-blur lg:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
-          <WhatsAppButton profile={profile} size="sm" label="WhatsApp" className="min-h-12 w-full" />
+        <div className="mx-auto grid max-w-lg grid-cols-3 gap-1.5 sm:gap-2">
+          <WhatsAppButton profile={profile} size="sm" label="WhatsApp" className="min-h-12 w-full min-w-0 px-1 text-xs sm:text-sm" />
           <Button
             size="sm"
             variant="outline"
-            className="min-h-12"
+            className="min-h-12 min-w-0 px-1 text-xs leading-tight sm:text-sm"
             onClick={() => {
               document.getElementById('agendar-visita-mobile')?.scrollIntoView({ behavior: 'smooth' })
             }}
           >
-            Agendar visita
+            Agendar
           </Button>
           <Button
             size="sm"
-            className="min-h-12"
+            className="min-h-12 min-w-0 px-1 text-xs leading-tight sm:text-sm"
             onClick={() => setProposalOpen(true)}
             disabled={!detail.convertible}
           >
-            Tenho interesse
+            Interesse
           </Button>
         </div>
       </div>

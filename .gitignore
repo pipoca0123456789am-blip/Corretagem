@@ -13,9 +13,14 @@ __v0_jsx-dev-runtime.ts
 # Auth / user data (server-side)
 data/users.json
 data/security-events.jsonl
+data/audit-logs.jsonl
+
+# Editor / local tooling
+.cursor/
 
 # Common ignores
 node_modules
 .next/
 .DS_Store
 .vercel
+.env*

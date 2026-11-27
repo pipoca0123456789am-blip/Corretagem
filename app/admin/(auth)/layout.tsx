@@ -1,5 +1,5 @@
 export const metadata = {
-  title: 'Acesso Administrativo — ImóvelHub',
+  title: 'Acesso Administrativo — Imovix',
   description: 'Ambiente restrito do Super Admin',
 }
 

@@ -33,25 +33,25 @@ export const Alert: React.FC<AlertProps> = ({
   return (
     <div
       className={cn(
-        'rounded-lg border-2 p-4 flex items-start gap-4',
+        'flex min-w-0 items-start gap-4 overflow-hidden rounded-lg border-2 p-4',
         config.bg,
         config.border,
         className
       )}
     >
       {icon && (
-        <div className={cn('flex-shrink-0 mt-0.5', config.text)}>
+        <div className={cn('mt-0.5 shrink-0', config.text)}>
           {icon}
         </div>
       )}
 
-      <div className="flex-1">
+      <div className="min-w-0 flex-1">
         {title && (
-          <h4 className={cn('font-semibold mb-1', config.text)}>
+          <h4 className={cn('mb-1 break-words font-semibold', config.text)}>
             {title}
           </h4>
         )}
-        <p className={cn('text-sm', config.text)}>
+        <p className={cn('break-words text-sm', config.text)}>
           {description}
         </p>
       </div>
@@ -59,7 +59,7 @@ export const Alert: React.FC<AlertProps> = ({
       {onClose && (
         <button
           onClick={onClose}
-          className={cn('flex-shrink-0 mt-0.5 hover:opacity-80 transition-opacity', config.text)}
+          className={cn('mt-0.5 shrink-0 transition-opacity hover:opacity-80', config.text)}
         >
           <X className="w-5 h-5" />
         </button>

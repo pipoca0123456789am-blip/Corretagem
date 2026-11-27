@@ -130,11 +130,11 @@ export default function PublicRealtorHomePage() {
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
               {profile.accentLabel}
             </p>
-            <h1 className="text-4xl font-bold leading-tight md:text-5xl lg:text-6xl">
+            <h1 className="break-words text-3xl font-bold leading-tight sm:text-4xl md:text-5xl lg:text-6xl">
               {profile.name}
             </h1>
-            <p className="mt-2 text-sm text-white/80 md:text-base">{profile.creci}</p>
-            <p className="mt-5 text-base text-white/90 md:text-lg">{profile.promise}</p>
+            <p className="mt-2 break-words text-sm text-white/80 md:text-base">{profile.creci}</p>
+            <p className="mt-5 break-words text-base text-white/90 md:text-lg">{profile.promise}</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link href={`${base}/encontrar`}>
                 <Button size="lg" className="w-full sm:w-auto">

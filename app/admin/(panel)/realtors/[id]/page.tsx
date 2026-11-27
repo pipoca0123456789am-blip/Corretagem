@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { Breadcrumbs } from '@/components/layout/breadcrumbs'
 import { Button } from '@/components/design-system/buttons/button'
+import { Select } from '@/components/design-system/forms/select'
 import { Badge } from '@/components/design-system/feedback/badge'
 import { Alert } from '@/components/design-system/feedback/alert'
 import { EmptyState } from '@/components/design-system/feedback/empty-state'
@@ -24,9 +25,12 @@ import {
   type AiIntegration,
 } from '@/lib/phase13-data'
 import {
+  adminAssignRealtorPlan,
   getRealtorSubscription,
   loadPlans,
+  normalizePlanId,
   subscriptionStatusLabels,
+  type PlanId,
   type Subscription,
 } from '@/lib/phase14-data'
 import { loadRequests, loadTickets } from '@/lib/phase16-data'
@@ -41,6 +45,8 @@ export default function AdminRealtorDetailPage() {
   const [sub, setSub] = useState<Subscription | null>(null)
   const [ticketsOpen, setTicketsOpen] = useState(0)
   const [requestsOpen, setRequestsOpen] = useState(0)
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId>('essencial')
+  const [planSuccess, setPlanSuccess] = useState('')
 
   const realtor = useMemo(() => realtorsList.find((r) => r.id === id) || null, [id])
   const profile = useMemo(() => publicRealtorProfiles.find((p) => p.id === id) || null, [id])
@@ -48,7 +54,7 @@ export default function AdminRealtorDetailPage() {
     () => propertiesList.filter((p) => p.realtor?.id === id),
     [id]
   )
-  const plans = useMemo(() => loadPlans(), [])
+  const plans = useMemo(() => loadPlans().filter((p) => p.active), [])
 
   useEffect(() => {
     if (!isSuperAdmin()) {
@@ -58,9 +64,11 @@ export default function AdminRealtorDetailPage() {
     setAllowed(true)
     const professional = getAllProfessionalRequests().find((p) => p.realtorId === id) || null
     const integration = getAllAiIntegrations().find((a) => a.realtorId === id) || null
+    const subscription = getRealtorSubscription(id)
     setPage(professional)
     setAi(integration)
-    setSub(getRealtorSubscription(id))
+    setSub(subscription)
+    setSelectedPlanId(normalizePlanId(subscription?.planId || realtor?.plan || 'essencial'))
     setTicketsOpen(
       loadTickets().filter(
         (t) =>
@@ -72,7 +80,7 @@ export default function AdminRealtorDetailPage() {
         (r) => r.realtorId === id && !['concluida', 'recusada', 'cancelada'].includes(r.status)
       ).length
     )
-  }, [id, router])
+  }, [id, router, realtor?.plan])
 
   if (!allowed) return null
 
@@ -89,6 +97,17 @@ export default function AdminRealtorDetailPage() {
   }
 
   const planName = plans.find((p) => p.id === sub?.planId)?.name
+  const displayPlanId = sub?.planId || normalizePlanId(realtor.plan)
+
+  const assignPlan = () => {
+    const next = adminAssignRealtorPlan(id, selectedPlanId, { realtorName: realtor.name })
+    setSub(next)
+    setPlanSuccess(`Plano ${getPlanLabel(selectedPlanId)} atribuído a ${realtor.name}.`)
+  }
+
+  function getPlanLabel(planId: PlanId) {
+    return plans.find((p) => p.id === planId)?.name || labelPt(planNameLabels, planId)
+  }
 
   return (
     <div>
@@ -113,7 +132,8 @@ export default function AdminRealtorDetailPage() {
               <Badge variant={realtor.status === 'active' ? 'success' : 'secondary'}>
                 {realtor.status === 'active' ? 'Ativo' : 'Inativo'}
               </Badge>
-              <Badge variant="primary">{labelPt(planNameLabels, realtor.plan)}</Badge>
+              <Badge variant="primary">{getPlanLabel(displayPlanId)}</Badge>
+              {sub?.adminAssigned ? <Badge variant="info">Atribuído pelo admin</Badge> : null}
               <Badge variant="default">Desde {realtor.joinedAt}</Badge>
             </div>
           </div>
@@ -133,9 +153,13 @@ export default function AdminRealtorDetailPage() {
           </div>
         </div>
 
+        {planSuccess ? (
+          <Alert variant="success" description={planSuccess} />
+        ) : null}
+
         <Alert
           variant="info"
-          description="Esta ficha reúne tudo que a plataforma gerencia sobre o corretor: conta, assinatura, página profissional, IA, imóveis e suporte — sem misturar com o painel operacional dele."
+          description="Esta ficha reúne tudo que a plataforma gerencia sobre o corretor: conta, assinatura, página profissional, IA, imóveis e suporte, sem misturar com o painel operacional dele."
         />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -162,6 +186,7 @@ export default function AdminRealtorDetailPage() {
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="primary">{planName || sub.planId}</Badge>
                   <Badge variant="secondary">{subscriptionStatusLabels[sub.status]}</Badge>
+                  {sub.adminAssigned ? <Badge variant="info">Admin</Badge> : null}
                 </div>
                 <p className="text-muted-foreground">
                   Renova em {sub.renewsAt} · {sub.propertiesUsed} imóveis · {sub.usersUsed} usuários
@@ -170,6 +195,26 @@ export default function AdminRealtorDetailPage() {
             ) : (
               <p className="text-sm text-muted-foreground">Sem assinatura vinculada nesta demo.</p>
             )}
+
+            <div className="mt-4 space-y-3 border-t border-border pt-4">
+              <h3 className="text-sm font-semibold text-foreground">Atribuir plano</h3>
+              <p className="text-xs text-muted-foreground">
+                Defina Essencial (Starter), Profissional ou Premium para este corretor parceiro. A mudança
+                aparece no painel dele na próxima sessão.
+              </p>
+              <Select
+                label="Plano"
+                value={selectedPlanId}
+                onChange={(e) => setSelectedPlanId(normalizePlanId(e.target.value))}
+                options={plans.map((p) => ({
+                  value: p.id,
+                  label: p.id === 'essencial' ? `${p.name} (Starter)` : p.name,
+                }))}
+              />
+              <Button size="sm" onClick={assignPlan}>
+                Salvar plano
+              </Button>
+            </div>
           </section>
 
           <section className="rounded-xl border border-border bg-card p-5">

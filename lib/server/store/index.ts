@@ -57,6 +57,16 @@ export function getUserStore(): UserStore {
 
   assertDatabaseAvailableOrDev()
 
+  // DEMO: memória + seed primeiro — login não depende de Supabase/Postgres saudável.
+  // (Evita 500/timeout quando ih_users está fora do ar.)
+  if (isDemoMode()) {
+    console.warn(
+      '[store] DEMO_MODE: user store memória/arquivo com seed (corretor/cliente/admin demo).'
+    )
+    userStore = createFileUserStore()
+    return userStore
+  }
+
   const pool = getOrCreatePool()
   if (pool) {
     userStore = createPostgresUserStore(pool)
@@ -71,16 +81,14 @@ export function getUserStore(): UserStore {
     return userStore
   }
 
-  if (isProductionRuntime() && !isSecurityAssertSkipped() && !isDemoMode()) {
+  if (isProductionRuntime() && !isSecurityAssertSkipped()) {
     throw new Error(
       '[store] Fail-closed: sem DATABASE_URL nem SUPABASE_SERVICE_ROLE_KEY em produção — sem fallback file/memory.'
     )
   }
 
   console.warn(
-    isDemoMode()
-      ? '[store] DEMO_MODE: user store file/memory (efêmero no Vercel).'
-      : '[store] Dev/test: user store file/memory (configure DATABASE_URL ou SUPABASE_SERVICE_ROLE_KEY).'
+    '[store] Dev/test: user store file/memory (configure DATABASE_URL ou SUPABASE_SERVICE_ROLE_KEY).'
   )
   userStore = createFileUserStore()
   return userStore

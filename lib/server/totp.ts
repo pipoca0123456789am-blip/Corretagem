@@ -7,7 +7,7 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes } from 'crypt
 import * as OTPAuth from 'otpauth'
 import { getEncryptionKeyMaterial, isProductionRuntime } from '@/lib/server/secrets'
 
-const ISSUER = 'ImóvelHub Admin'
+const ISSUER = 'Imovix Admin'
 const ALGO = 'aes-256-gcm'
 
 function deriveKey(): Buffer {

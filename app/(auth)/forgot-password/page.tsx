@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
   return (
     <div className="w-full">
       <div className="mb-8 flex justify-center">
-        <img src="/logo.png" alt="ImóvelHub" className="h-16 w-16 rounded-lg shadow-lg" />
+        <img src="/logo.png" alt="Imovix" className="h-16 w-auto rounded-xl shadow-lg" />
       </div>
 
       <div className="rounded-xl border border-border bg-card p-8 shadow-lg">

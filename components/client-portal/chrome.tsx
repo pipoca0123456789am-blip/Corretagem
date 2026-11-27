@@ -37,6 +37,7 @@ import {
 } from '@/lib/client-auth'
 import { resolveClientRealtor } from '@/lib/phase11-data'
 import { PublicRealtorProfile } from '@/lib/phase9-data'
+import { ClientPlatformPopup } from '@/components/client-portal/platform-popup'
 
 export function useClientRealtor() {
   const params = useParams()
@@ -64,22 +65,28 @@ export function ClientAuthShell({
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 py-8 md:py-12">
-      <div className="mx-auto w-full max-w-lg">
-        <div className="mb-6 flex items-center gap-3">
-          <img src={profile.photo} alt={profile.name} className="h-12 w-12 rounded-full object-cover" />
-          <div>
+    <div className="min-h-screen min-w-0 overflow-x-hidden bg-background px-4 py-8 md:py-12">
+      <div className="mx-auto w-full max-w-lg min-w-0">
+        <div className="mb-6 flex min-w-0 items-center gap-3">
+          <img
+            src={profile.photo}
+            alt={profile.name}
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
+          />
+          <div className="min-w-0">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Área do cliente</p>
-            <p className="font-semibold text-foreground">{profile.name}</p>
-            <p className="text-xs text-muted-foreground">{profile.creci}</p>
+            <p className="truncate font-semibold text-foreground">{profile.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{profile.creci}</p>
           </div>
         </div>
-        <div className="rounded-xl border border-border bg-card p-6 shadow-sm md:p-8">
-          <h1 className="text-2xl font-bold text-foreground">{title}</h1>
-          {subtitle ? <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p> : null}
-          <div className="mt-6">{children}</div>
+        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card p-5 shadow-sm sm:p-6 md:p-8">
+          <h1 className="break-words text-2xl font-bold text-foreground">{title}</h1>
+          {subtitle ? (
+            <p className="mt-2 break-words text-sm text-muted-foreground">{subtitle}</p>
+          ) : null}
+          <div className="mt-6 min-w-0">{children}</div>
         </div>
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        <p className="mt-4 break-words text-center text-xs text-muted-foreground">
           Você permanece vinculado exclusivamente a {profile.firstName}.
         </p>
       </div>
@@ -197,7 +204,9 @@ export function ClientPortalLayout({ children }: { children: React.ReactNode }) 
   const items = menu(base)
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen min-w-0 overflow-x-hidden bg-background">
+      {!adminView ? <ClientPlatformPopup realtorSlug={slug} /> : null}
+
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -207,13 +216,13 @@ export function ClientPortalLayout({ children }: { children: React.ReactNode }) 
       </button>
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-64 border-r border-border bg-card transition-transform md:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-64 max-w-[85vw] border-r border-border bg-card transition-transform md:translate-x-0 ${
           open ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
         <div className="border-b border-border p-4">
-          <Link href={base} className="flex items-center gap-3">
-            <img src={profile.photo} alt="" className="h-10 w-10 rounded-full object-cover" />
+          <Link href={base} className="flex min-w-0 items-center gap-3">
+            <img src={profile.photo} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
             <div className="min-w-0">
               <p className="truncate text-sm font-semibold text-foreground">Área do cliente</p>
               <p className="truncate text-xs text-muted-foreground">{profile.firstName}</p>
@@ -230,14 +239,14 @@ export function ClientPortalLayout({ children }: { children: React.ReactNode }) 
                   <Link
                     href={item.href}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
+                    className={`flex min-w-0 items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors ${
                       active
                         ? 'bg-primary text-primary-foreground'
                         : 'text-foreground hover:bg-muted'
                     }`}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
-                    {item.label}
+                    <span className="truncate">{item.label}</span>
                   </Link>
                 </li>
               )
@@ -266,29 +275,31 @@ export function ClientPortalLayout({ children }: { children: React.ReactNode }) 
         <div className="fixed inset-0 z-20 bg-black/50 md:hidden" onClick={() => setOpen(false)} />
       ) : null}
 
-      <div className="md:ml-64">
+      <div className="min-w-0 md:ml-64">
         <header className="sticky top-0 z-10 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-2 pl-12 md:pl-0">
-            <div>
-              <p className="text-sm font-semibold text-foreground">Olá, {sessionName}</p>
-              <p className="text-xs text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pl-12 md:pl-0">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-sm font-semibold text-foreground">Olá, {sessionName}</p>
+              <p className="truncate text-xs text-muted-foreground">
                 Carteira exclusiva de {profile.name}
               </p>
             </div>
-            <Badge variant="info">{profile.creci}</Badge>
+            <Badge variant="info" className="max-w-full shrink-0 truncate">
+              {profile.creci}
+            </Badge>
           </div>
         </header>
 
-        <main className="p-4 md:p-6 lg:p-8">
+        <main className="min-w-0 overflow-x-hidden p-4 md:p-6 lg:p-8">
           {adminView ? (
             <Alert
               className="mb-4"
               variant="info"
               title="Modo Super Admin"
-              description="Acesso global de inspeção. Os dados exibidos pertencem apenas a este corretor."
+              description="Acesso global de inspeção. Os dados exibidos pertencem apenas a este corretor. Pop-ups de cliente não são exibidos neste modo."
             />
           ) : null}
-          {children}
+          <div className="min-w-0">{children}</div>
         </main>
       </div>
     </div>

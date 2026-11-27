@@ -29,18 +29,18 @@ export const MetricCard: React.FC<MetricCardProps> = ({
     <div
       onClick={onClick}
       className={cn(
-        'rounded-lg border border-border bg-card p-6 transition-all duration-200',
-        onClick && 'cursor-pointer hover:shadow-md hover:border-primary/50',
+        'min-w-0 overflow-hidden rounded-lg border border-border bg-card p-4 transition-all duration-200 sm:p-6',
+        onClick && 'cursor-pointer hover:border-primary/50 hover:shadow-md',
         className
       )}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-muted-foreground mb-2">
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0 flex-1">
+          <p className="mb-2 break-words text-sm font-medium text-muted-foreground">
             {title}
           </p>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold text-foreground">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-1">
+            <span className="break-words text-2xl font-bold text-foreground sm:text-3xl">
               {value}
             </span>
             {unit && (
@@ -50,13 +50,13 @@ export const MetricCard: React.FC<MetricCardProps> = ({
             )}
           </div>
           {description && (
-            <p className="text-xs text-muted-foreground mt-2">
+            <p className="mt-2 break-words text-xs text-muted-foreground">
               {description}
             </p>
           )}
         </div>
         {icon && (
-          <div className="text-primary opacity-80 ml-4">
+          <div className="ml-2 shrink-0 text-primary opacity-80">
             {icon}
           </div>
         )}

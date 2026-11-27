@@ -162,6 +162,7 @@ function CurrentPlanInner() {
                   <h2 className="text-xl font-bold text-foreground">{plan.name}</h2>
                   <Badge variant="primary">{subscriptionStatusLabels[sub.status]}</Badge>
                   <PaymentBadge status={sub.paymentStatus} />
+                  {sub.adminAssigned ? <Badge variant="info">Definido pela Imovix</Badge> : null}
                   <ProvisionalBadge />
                 </div>
                 <p className="text-sm text-muted-foreground">
@@ -170,6 +171,13 @@ function CurrentPlanInner() {
                     : `${formatCurrency(plan.monthlyPrice)}/mês`}{' '}
                   · renovação em {sub.renewsAt}
                 </p>
+                {sub.adminAssigned ? (
+                  <Alert
+                    variant="info"
+                    title="Plano parceiro"
+                    description="Sua conta está no plano definido pela equipe Imovix. Limites e recursos do menu seguem este plano."
+                  />
+                ) : null}
                 {sub.status === 'trial' ? (
                   <Alert
                     variant="info"

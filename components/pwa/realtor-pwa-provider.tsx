@@ -116,7 +116,7 @@ export function RealtorPwaProvider({ children }: { children: React.ReactNode }) 
         <div className="fixed inset-x-0 bottom-20 z-[55] px-3 md:bottom-4 md:left-64">
           <div className="mx-auto flex max-w-xl flex-col gap-2 rounded-xl border border-border bg-card p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-foreground">
-              Uma nova versão do ImóvelHub está disponível.
+              Uma nova versão do Imovix está disponível.
               <span className="ml-1 text-xs text-muted-foreground">({getSwVersionHint()})</span>
             </p>
             <div className="flex gap-2">

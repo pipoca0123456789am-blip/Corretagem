@@ -35,7 +35,7 @@ export default function AdminSettingsPage() {
               Abrir configuração 2FA
             </Button>
           </div>
-          <Input label="Nome da plataforma" defaultValue="ImóvelHub" />
+          <Input label="Nome da plataforma" defaultValue="Imovix" />
           <Input label="E-mail de suporte" defaultValue="suporte@imovel.hub" />
           <Select
             label="Idioma padrão"

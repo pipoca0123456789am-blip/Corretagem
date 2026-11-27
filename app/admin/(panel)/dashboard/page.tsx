@@ -91,8 +91,8 @@ const moduleDefs = [
   },
   {
     title: 'Comunicação',
-    description: 'Comunicados e mensagens para os usuários da plataforma.',
-    href: '/admin/communication',
+    description: 'Pop-ups para clientes e avisos simulados para corretores.',
+    href: '/admin/comunicacao',
   },
   {
     title: 'Relatórios e auditoria',
@@ -405,9 +405,6 @@ export default function AdminDashboard() {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                   Visão geral
-                </span>
-                <span className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-500">
-                  Ambiente de demonstração
                 </span>
               </div>
               <h1 className="text-2xl font-semibold tracking-tight text-slate-950 md:text-3xl">

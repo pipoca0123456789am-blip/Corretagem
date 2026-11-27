@@ -74,11 +74,11 @@ export default function AdminPanelLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <div className={`admin-theme-root flex min-h-screen bg-slate-950 text-slate-100 ${darkTheme ? 'dark' : ''}`}>
+    <div className={`admin-theme-root flex min-h-screen min-w-0 overflow-x-hidden bg-slate-950 text-slate-100 ${darkTheme ? 'dark' : ''}`}>
       <AdminSidebar />
-      <div className="flex min-h-screen flex-1 flex-col md:ml-64">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col md:ml-64">
         <AdminHeader darkTheme={darkTheme} onToggleTheme={toggleTheme} />
-        <main className={`flex-1 overflow-y-auto bg-slate-900/40 ${darkTheme ? 'dark:bg-slate-950' : ''}`}>
+        <main className={`min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-slate-900/40 ${darkTheme ? 'dark:bg-slate-950' : ''}`}>
           {children}
         </main>
       </div>

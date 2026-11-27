@@ -115,7 +115,7 @@ export default function NegotiationContractPage() {
               <p>
                 A comissão de corretagem correspondente a {item.commissionPercent}% (
                 {formatCurrency(item.commissionValue)}) será devida conforme práticas do mercado e
-                políticas da plataforma ImóvelHub.
+                políticas da plataforma Imovix.
               </p>
               <p>
                 Prazo estimado para conclusão dos atos: {formatDateBR(item.deadline)}.

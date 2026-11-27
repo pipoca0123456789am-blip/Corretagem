@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Menu, X } from 'lucide-react'
 import { MENU_FEATURE_MAP, isFeatureIncludedInPlan, type FeatureId } from '@/lib/plan-access'
-import { getEffectivePlanId, getRealtorSubscription } from '@/lib/phase14-data'
+import { getEffectivePlanId, getPlan, getRealtorSubscription } from '@/lib/phase14-data'
 import { LockedMenuItem, UpgradeLockModal } from '@/components/billing/feature-lock'
 
 const menuSections = [
@@ -60,11 +60,18 @@ export function Sidebar() {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
   const [planId, setPlanId] = useState(getEffectivePlanId())
+  const [adminAssigned, setAdminAssigned] = useState(false)
   const [lockFeatureId, setLockFeatureId] = useState<FeatureId | null>(null)
 
   useEffect(() => {
-    setPlanId(getEffectivePlanId(getRealtorSubscription()))
+    const sub = getRealtorSubscription()
+    setPlanId(getEffectivePlanId(sub))
+    setAdminAssigned(Boolean(sub?.adminAssigned))
   }, [pathname])
+
+  const planShortName =
+    getPlan(planId)?.name?.replace(/^Plano\s+/i, '') ||
+    (planId === 'essencial' ? 'Essencial' : planId)
 
   return (
     <>
@@ -83,11 +90,24 @@ export function Sidebar() {
       >
         <div className="border-b border-sidebar-border p-6">
           <Link href="/dashboard" className="flex items-center gap-3" onClick={() => setIsOpen(false)}>
-            <img src="/icon.svg" alt="Logo" className="h-8 w-8 rounded" />
+            <img src="/icon.svg" alt="Imovix" className="h-9 w-9 rounded-lg" />
             <div>
-              <span className="block text-lg font-bold leading-tight text-sidebar-foreground">ImóvelHub</span>
+              <span className="block text-lg font-bold leading-tight text-sidebar-foreground">
+                Imovi<span className="text-[#06B6D4]">x</span>
+              </span>
               <span className="text-[11px] text-sidebar-foreground/70">Painel do Corretor</span>
             </div>
+          </Link>
+          <Link
+            href="/plans/atual"
+            onClick={() => setIsOpen(false)}
+            className="mt-3 flex items-center justify-between gap-2 rounded-md bg-sidebar-foreground/5 px-2.5 py-1.5 text-[11px] text-sidebar-foreground/80 transition-colors hover:bg-sidebar-foreground/10"
+          >
+            <span>
+              Plano <strong className="font-semibold text-sidebar-foreground">{planShortName}</strong>
+              {adminAssigned ? ' · parceiro' : ''}
+            </span>
+            <span className="text-sidebar-foreground/50">Gerir</span>
           </Link>
         </div>
 

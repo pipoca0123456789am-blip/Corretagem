@@ -3,17 +3,14 @@
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Shield, Eye, EyeOff } from 'lucide-react'
+import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/design-system/buttons/button'
 import { Input } from '@/components/design-system/forms/input'
 import { Checkbox } from '@/components/design-system/forms/checkbox'
 import { Alert } from '@/components/design-system/feedback/alert'
-import { isDevSeedUiEnabled } from '@/lib/auth-public'
-
 function AdminLoginForm() {
   const router = useRouter()
   const params = useSearchParams()
-  const showSeed = isDevSeedUiEnabled()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
@@ -25,7 +22,6 @@ function AdminLoginForm() {
   const [useRecovery, setUseRecovery] = useState(false)
 
   useEffect(() => {
-    if (showSeed) setEmail('admin@plataforma.com.br')
     fetch('/api/auth/me?realm=admin')
       .then((r) => r.json())
       .then((data) => {
@@ -34,7 +30,7 @@ function AdminLoginForm() {
         }
       })
       .catch(() => undefined)
-  }, [router, showSeed])
+  }, [router])
 
   const submitPassword = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -114,9 +110,7 @@ function AdminLoginForm() {
   return (
     <div>
       <div className="mb-8 flex justify-center">
-        <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-amber-500/20 text-amber-400">
-          <Shield className="h-7 w-7" />
-        </div>
+        <img src="/logo.png" alt="Imovix" className="h-14 w-auto rounded-xl shadow-lg" />
       </div>
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl">
@@ -124,7 +118,7 @@ function AdminLoginForm() {
         <p className="mt-2 text-center text-sm text-slate-400">
           {challengeId
             ? 'Segundo fator — código do autenticador'
-            : 'Ambiente restrito — Super Admin da plataforma'}
+            : 'Ambiente restrito — Super Admin Imovix'}
         </p>
 
         <Alert
@@ -226,15 +220,6 @@ function AdminLoginForm() {
           </form>
         )}
 
-        {showSeed ? (
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Dev seed: admin@plataforma.com.br (somente ENABLE_DEV_SEED)
-          </p>
-        ) : (
-          <p className="mt-6 text-center text-xs text-slate-500">
-            Credenciais de demonstração desabilitadas neste ambiente.
-          </p>
-        )}
       </div>
     </div>
   )

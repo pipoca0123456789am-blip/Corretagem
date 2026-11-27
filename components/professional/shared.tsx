@@ -104,7 +104,7 @@ export function PromoCard() {
             <Badge variant="warning">Serviço pontual</Badge>
             <h2 className="mt-3 text-2xl font-bold md:text-3xl">Página Profissional</h2>
             <p className="mt-2 text-sm text-white/85">
-              Sua vitrine digital premium, produzida sob medida pela equipe ImóvelHub.
+              Sua vitrine digital premium, produzida sob medida pela equipe Imovix.
             </p>
           </div>
         </div>
